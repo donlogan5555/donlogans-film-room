@@ -17,7 +17,7 @@ Explore a 3D collection of 129 films, walk through Cinema Row with friends, and 
 | Space | Jump |
 | Q | Toggle mouse look |
 | E | Interact |
-| H | Return home |
+| H | Return to the Film Room facing the TV |
 
 ## Run locally
 
