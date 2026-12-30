@@ -1,0 +1,110 @@
+#tvDock{position:fixed;bottom:var(--g);left:var(--g);z-index:4;padding:5px;display:flex;gap:4px;max-width:calc(100vw - 24px);align-items:center;pointer-events:auto}
+#tvDock button{font-size:14px;min-height:39px;min-width:0;padding:0 12px;white-space:nowrap}
+#tvDock #tvName{border:0;background:none;display:grid;gap:1px;justify-items:start;text-align:left;max-width:148px;overflow:hidden;flex-shrink:1}
+#tvName span,#clipCount{color:#f2cb8e;font:600 11px/1.3 "Segoe UI",sans-serif;text-transform:uppercase;letter-spacing:.13em}
+#tvName strong{display:block;max-width:124px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:500 13px/1.2 "Segoe UI",sans-serif}
+#tvDock #tvNext,#tvRoom #clipNext,#tvRoom #openScene{background:#ffe9bf;color:#162323}
+#tvDock :is(#tvPlay,#tvSound,#tvNext){flex-shrink:0}
+#tvDock #tvSound,#tvRoom #clipSound{color:#ffdaa0;border-color:#f5bc6654}
+#tvDock.needs-play #tvPlay{color:#172722;background:#ffdda3}
+#tvDock #tvName span{font-size:10px;letter-spacing:.1em}
+#tvDock #tvName>*{min-width:0;width:100%;max-width:100%;text-overflow:ellipsis;overflow:hidden}
+#tvDock kbd,#tvRoom kbd{font:600 11px/1.4 "Segoe UI",sans-serif;display:inline-flex;justify-content:center;min-width:17px;padding:0 3px;box-shadow:none;border:1px solid;border-radius:4px;background:none;color:inherit;opacity:.76}
+#tvRoom{width:min(1120px,95vw);max-width:96vw;max-height:93dvh;color:var(--ink);background:#102021fa;border:1px solid var(--line);padding:clamp(15px,2vw,26px);border-radius:22px;overflow-y:auto;scrollbar-width:thin}
+#tvRoom::backdrop{background:#030907ba;backdrop-filter:blur(10px)}
+#tvRoom .tv-top{display:flex;align-items:center;justify-content:space-between;margin:0 0 22px;gap:12px}
+#tvRoom .tv-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,31%);gap:22px}
+#tvRoom .tv-left,#tvRoom .tv-right{min-width:0}
+#tvRoom .tv-right{display:flex;flex-direction:column;gap:12px}
+#tvScreen{background:#020405;border-radius:14px;position:relative;overflow:hidden;aspect-ratio:16 / 9;display:grid;place-items:center}
+#projection{width:100%;height:100%;position:absolute;object-fit:contain}
+#fullControls{display:none}
+#tvScreen:fullscreen{width:100vw;height:100vh;border-radius:0;aspect-ratio:auto;background:#000}
+#tvScreen:fullscreen #fullControls{display:flex;position:absolute;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));gap:7px;z-index:4;opacity:.46;transition:opacity .18s}
+#tvScreen:fullscreen #fullControls:is(:focus-within,:hover){opacity:1}
+#tvRoom .tv-caption{padding:16px 0 12px}
+#tvRoom #clipName{font:normal 26px/1.3 Georgia,serif;letter-spacing:-.01em;text-transform:none;overflow-wrap:anywhere;color:var(--ink);margin:5px 0}
+#tvRoom p{color:var(--paper);font-size:14px}
+#tvRoom .tv-actions,#tvTabs{display:flex;gap:7px;flex-wrap:wrap}
+#tvRoom button{font-size:14px;min-height:40px;padding:0 15px}
+#tvRoom .tv-actions button{padding:0 clamp(9px,1vw,14px);white-space:nowrap}
+#tvRoom #tvTabs button{font-size:13px;min-height:36px;flex:1 0 auto;padding:0 9px;white-space:nowrap}
+#tvRoom #tvTabs{gap:6px}
+#tvRoom #tvTabs button[aria-pressed=true]{background:#ffe9bf;color:#162323}
+#tvList{display:grid;gap:4px;max-height:40dvh;overflow:auto;scrollbar-width:thin}
+#tvRoom #tvList button{border-radius:12px;display:grid;grid-template-columns:23px 1fr;text-align:left;align-items:center;gap:5px 8px;padding:12px 10px;width:100%;overflow:hidden;border-color:transparent;background:none;box-shadow:none}
+#tvRoom #tvList button:hover{background:#ffffff0f}
+#tvRoom #tvList button[aria-pressed=true]{color:var(--ink);background:#ffffff0d;border-color:#d5b06e7a}
+#tvList span{grid-row:1/3;font-size:12px;font-weight:600;color:var(--gold)}
+#tvList strong,#tvList small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tvList strong{font-size:15px;font-weight:570}
+#tvList small{font-size:13px;color:var(--paper)}
+#tvRoom .tv-upload{border-top:1px solid var(--line);padding-top:14px}
+#tvRoom .tv-upload p{font-size:12px;line-height:1.5;margin:8px 0 0;color:var(--paper)}
+#tvRoom #tvCredit{padding:14px 12px;background:#efc8890a;border-radius:12px;font-size:13px}
+#tvRoom #tvCredit p{font-size:13px;line-height:1.5;margin-top:6px}
+#tvRoom #tvCredit a{color:#f5d49d;font-weight:600;text-decoration:none}
+#tvRoom #tvCredit a:hover{text-decoration:underline}
+#tvRoom a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+#tvRoom #openScene{font-size:15px;font-weight:600;display:inline-block;text-decoration:none;border-radius:60px;padding:12px 21px;margin-top:20px}
+#tvRoom #tvSlate{width:100%;height:100%;display:flex;align-items:center;justify-content:flex-end;flex-direction:column;background:#08101b top center / 100% auto no-repeat;text-align:center;padding:0 10px 2%}
+@media(max-width:940px){
+ #tvRoom .tv-grid{grid-template-columns:1fr;gap:16px}
+ #tvRoom .tv-top{margin-bottom:12px}
+ #tvRoom .tv-top h2{font-size:24px}
+ #tvRoom .tv-top button{padding:0 11px;font-size:13px}
+ #tvRoom #clipName{font-size:22px}
+ #tvList{max-height:28dvh}
+ #tvRoom .tv-caption{padding:10px 0}
+ #tvRoom kbd{display:none}
+ #tvRoom .tv-actions{gap:5px}
+ #tvRoom .tv-actions button{padding:0 10px;font-size:13px;min-height:38px;flex:1}
+ #tvRoom #openScene{margin-top:10px;padding:8px 13px;font-size:14px}
+}
+@media(max-width:760px),(max-height:520px),(pointer:coarse){
+ #tvDock{bottom:auto;left:max(12px,var(--g),env(safe-area-inset-left));top:max(87px,calc(72px + env(safe-area-inset-top)));padding:3px;max-width:calc(100vw - 2 * var(--g) - env(safe-area-inset-left) - env(safe-area-inset-right))}
+ #tvDock button{padding:0 9px;font-size:13px;min-height:35px}
+ #tvDock #tvName{max-width:111px}
+ #tvDock #tvName strong{max-width:96px;font-size:12px}
+}
+@media(max-width:760px),(max-height:520px){
+ #tvScreen:fullscreen #fullControls{opacity:.88;gap:4px}
+ #tvScreen:fullscreen #fullControls button{font-size:12px;min-height:36px;padding:0 10px}
+}
+@media(max-height:520px){#tvDock{top:78px}#tvRoom .tv-grid{grid-template-columns:1.5fr 1fr}#tvRoom .tv-top h2{font-size:21px}}
+
+
+#tvRoom #tvSlate a{margin:0;padding:9px 18px;font-size:14px}
+#tvDock button{box-shadow:none}
+#tvVolume{width:74px;height:36px;cursor:pointer;accent-color:#f6ce8c;margin:0 7px}
+#tvDock #tvSound{min-width:66px}
+@media(max-width:560px){#tvVolume{display:none}}
+#tvDirect{background:#ffe9bf;color:#162323;padding:10px;border-radius:10px;white-space:nowrap;font:600 13px "Segoe UI",sans-serif;text-decoration:none}
+@media(max-width:600px) and (any-pointer:fine){#tvDock{top:106px}}
+#tvRoom #tvList button:has(em){grid-template-columns:20px minmax(0,1fr) auto;row-gap:3px;padding-block:9px}
+#tvList em{grid-row:1/3;grid-column:3;white-space:nowrap;font-size:12px;color:#efd3a3;font-weight:600;font-style:normal;font-variant-numeric:tabular-nums}
+#tvList strong,#tvList small{grid-column:2;text-align:left;line-height:1.23}
+#tvList button:has(em) small{max-width:100%}
+#tvRoom #tvNotice{font-size:13px;line-height:1.45}
+#caseClips{margin-top:14px;display:grid;gap:7px}
+#caseClips a{background:#ffefcc09;display:grid;gap:3px;border:1px solid #d6ba8650;padding:10px 12px;border-radius:10px;text-decoration:none}
+#caseClips a:hover,#caseClips a:focus-visible{border-color:var(--gold);background:#dfb67722}
+#caseClips strong{font:600 14px/1.27 "Segoe UI",sans-serif;color:var(--ink)}
+#caseClips small{font-size:12px}
+#casePlayback{display:flex;gap:10px;align-items:center;margin-top:14px;padding:9px 0;border-block:1px solid #ffdda329}
+#caseStatus{min-width:0;flex:1;font-size:13px;line-height:1.4;color:var(--gold);overflow-wrap:anywhere}
+#casePlayback button{flex:none;min-height:33px;padding:0 11px;font-size:13px}
+#tvList{overscroll-behavior:contain}
+#featureDock{position:fixed;left:var(--g);bottom:var(--g);display:flex;align-items:center;gap:12px;padding:8px 11px;font-size:13px;max-width:calc(100vw - 2 * var(--g));pointer-events:auto;z-index:6}
+#featureDock strong{max-width:215px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#featureDock button{font-size:13px;padding:0 12px;min-height:33px}
+@media(max-width:760px),(pointer:coarse){#featureDock{top:86px;bottom:auto}#featureDock strong{display:none}}
+@media(max-width:600px){#tvRoom #tvSlate a{padding:6px 12px;font-size:12px}}
+@media(max-width:420px){
+ #tvDock kbd{display:none}
+ #tvDock button{padding:0 7px;font-size:12px}
+ #tvDock #tvName{padding-inline:6px}
+ #tvDock #tvName span{font-size:9px}
+ #tvRoom #tvTabs button{padding:0 6px;font-size:12px}
+ #tvRoom .tv-actions button{padding:0 8px}
+}

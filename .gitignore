@@ -1,0 +1,16 @@
+# Local tooling and deployment settings
+.openai/
+.wrangler/
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+node_modules/
+*.log
+*.sqlite
+*.sqlite3
+*.db
+*.pem
+*.key
+.DS_Store
+Thumbs.db

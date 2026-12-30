@@ -1,0 +1,189 @@
+/* Jacket reader */
+#reader{
+  position:fixed; inset:0; margin:auto; border:0; padding:0;
+  width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;
+  overflow:hidden; background:#060c10; color:var(--ink); overscroll-behavior:none;
+  --left:max(var(--g),env(safe-area-inset-left));
+  --right:max(var(--g),env(safe-area-inset-right));
+  --top:max(12px,env(safe-area-inset-top));
+  --bottom:max(12px,env(safe-area-inset-bottom));
+}
+#reader::backdrop{background:#060c10;backdrop-filter:none}
+#readCanvas{position:absolute;left:50%;top:50%;display:block;max-width:none;max-height:none}
+.readTop{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:var(--top) var(--right) 12px var(--left)}
+.readBottom{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;padding:12px var(--right) var(--bottom) var(--left)}
+.readControls{display:flex;align-items:center;gap:4px;padding:5px;border:1px solid var(--line);border-radius:40px;background:#101f22ef;box-shadow:0 5px 24px #0005;pointer-events:auto}
+.readControls button{box-shadow:none;border-color:transparent;background:transparent;backdrop-filter:none;white-space:nowrap}
+.readControls button:hover{background:#254343}
+.readControls button[aria-pressed=true],#readBack{background:var(--ink);color:#102a27}
+.readControls button[aria-pressed=true]:hover,#readBack:hover{background:#ffda9e}
+.readControls button:disabled{opacity:.4;cursor:default}
+#readStatus{padding:6px 15px;background:#041217de;border-radius:30px;color:var(--ink);font-weight:500;font-size:14px}
+#readStatus:empty{display:none}
+.caseTop{position:fixed;top:max(var(--g),env(safe-area-inset-top));left:max(var(--g),env(safe-area-inset-left))}
+.caseTop #returnCase{position:static}
+#reader[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:radial-gradient(ellipse at center,#203536 0%,#081316 90%)}
+#readerTitle{font-size:clamp(19px,2.1vw,27px);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#readClose{flex:none}
+#readStage{position:relative;overflow:hidden;touch-action:none;display:grid;place-items:center;cursor:grab}
+#readStage:active{cursor:grabbing}
+#readCanvas{touch-action:none;transform-origin:center;box-shadow:0 8px 55px #0007}
+#readStatus{position:relative;pointer-events:none}
+#readScale{font-variant-numeric:tabular-nums;text-align:center;min-width:44px;font-size:14px}
+@media(max-width:770px){
+  header #identity h1{display:none}
+  header #identity .mark{display:flex}
+}
+header,#explore :is(#mouseLook,#target,#tips,#joystick){z-index:3}
+#openSeats svg,#posture svg{color:var(--gold)}
+#openSeats span{display:none}
+@media(min-width:1100px){
+  #actions #openSeats{width:auto;padding:0 14px}
+  #openSeats span{display:inline}
+}
+#seating{
+  inset:0;margin:auto;width:min(576px,94vw);max-width:94vw;max-height:94dvh;padding:22px;
+  background:linear-gradient(155deg,#203532f7,#101e20fa 75%);box-shadow:0 20px 70px #0007;
+}
+#seating h2{font-size:29px}
+#seatNote{margin-top:3px}
+.seatChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:19px}
+#seating [data-seat]{
+  display:grid;grid-template-rows:76px auto auto;justify-content:stretch;gap:4px;
+  border-radius:15px;padding:8px 3px 17px;line-height:1.35;
+}
+#seating [data-seat] svg{width:100%;height:68px;color:#efc490;stroke-width:1.45}
+#seating small{color:#c4cdc7;font-size:12px}
+#seating [data-seat]:is(:hover,:focus-visible){background:#f7c07916;border-color:var(--gold)}
+#seating [data-seat][aria-pressed=true]{background:#30504a;border-color:#90ceb4;color:var(--ink)}
+#helpModal .row:has(#toCouch){flex-wrap:wrap;gap:6px;margin-top:12px}
+#helpModal .row:has(#toCouch) button{font-size:13px;padding:0 11px}
+@media(max-width:490px){
+  #seating{width:min(350px,94vw);padding:18px}
+  .seatChoices{grid-template-columns:1fr;margin-top:14px;gap:8px}
+  #seating [data-seat]{grid-template:1fr 1fr / 90px 1fr;gap:0 14px;padding:8px 10px;text-align:left}
+  #seating [data-seat] svg{height:52px;grid-row:1/3}
+  #seating [data-seat] strong{align-self:end}
+  #seating small{align-self:start}
+}
+@media(max-height:345px){
+  #seating{padding:12px 16px}
+  #seating .seatChoices{margin-top:9px}
+  #seating [data-seat] svg{height:45px}
+  #seating [data-seat]{padding:5px}
+}
+#seatActions{
+  position:fixed;z-index:4;display:flex;gap:6px;
+  right:max(var(--g),env(safe-area-inset-right));bottom:max(var(--g),env(safe-area-inset-bottom));
+}
+#seatActions button{min-height:44px}
+#standUp svg{color:var(--gold);width:17px}
+#standUp kbd{margin:0}
+#seatActions:not([hidden])~#tips{display:none}
+
+@media(pointer:coarse){#standUp kbd{display:none}}
+@media(max-width:960px) and (pointer:fine){
+  #explore:has(#standUp:not([hidden])) #target{bottom:calc(max(var(--g),env(safe-area-inset-bottom)) + 54px)}
+}
+/* Leave the picture clear on short screens. Reserve both bottom corners
+   for getting up and for mouse look or the touch stick. */
+@media(min-width:480px) and (max-height:660px){
+  #seatActions button{padding:0 10px;font-size:13px;white-space:nowrap}
+  body:has(#standUp:not([hidden])) #tvDock{
+    --reserve-left:calc(152px + max(var(--g),env(safe-area-inset-left)));
+    --reserve-right:calc(246px + max(var(--g),env(safe-area-inset-right)));
+    top:auto;bottom:max(var(--g),env(safe-area-inset-bottom));
+    left:var(--reserve-left);right:var(--reserve-right);margin-inline:auto;
+    width:max-content;max-width:calc(100vw - var(--reserve-left) - var(--reserve-right));
+  }
+  #explore:has(#standUp:not([hidden])) #mouseLook{
+    top:auto;right:auto;left:max(var(--g),env(safe-area-inset-left));bottom:max(var(--g),env(safe-area-inset-bottom));
+  }
+}
+@media(min-width:480px) and (max-height:660px) and (max-width:820px){
+  body:has(#standUp:not([hidden])) #tvVolume{display:none}
+}
+@media(min-width:480px) and (max-width:729px) and (max-height:660px){
+  body:has(#standUp:not([hidden])) #tvDock{
+    --reserve-left:calc(123px + max(var(--g),env(safe-area-inset-left)));
+    --reserve-right:calc(163px + max(var(--g),env(safe-area-inset-right)));
+  }
+  #seatActions button svg,#explore:has(#standUp:not([hidden])) :is(#mouseLook,#standUp) kbd{display:none}
+}
+@media(min-width:480px) and (max-width:559px) and (max-height:660px){
+  #explore:has(#standUp:not([hidden])) #mouseLook{width:44px;min-height:44px;padding:0;gap:0;font-size:0}
+  body:has(#standUp:not([hidden])) #tvDock{--reserve-left:calc(75px + max(var(--g),env(safe-area-inset-left)))}
+}
+@media(min-width:480px) and (max-height:660px) and (pointer:coarse){
+  /* Keep the stick below the picture until the finger lifts, even on exit. */
+  #explore:has(#standUp:not([hidden])) #joystick,#joystick.seatedDrag{
+    transform-origin:left bottom;transform:scale(.55);bottom:max(9px,env(safe-area-inset-bottom));
+  }
+}
+@media(max-width:480px){
+  #seatActions{flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 150px)}
+  #seatActions button{padding:0 9px;font-size:13px;gap:5px}
+  #standUp kbd{display:none}
+  .caseTop button,.readTop button{font-size:13px;padding:0 12px}
+  .readControls{gap:2px;padding:4px}
+  .readControls button{font-size:13px;padding:0 12px}
+  .readBottom{padding-inline:5px}
+}
+@media(max-width:385px){
+  #actions{gap:3px}
+  header #actions button:is(.icon,#tvButton,#openLibrary,#joinGuests){min-width:35px;width:35px}
+  .readControls button{padding:0 8px}
+  .caseTop button{padding:0 10px}
+}
+@media(max-width:345px){
+  header #identity .mark{display:none}
+  header{justify-content:center}
+  .readControls button{font-size:12px}
+  .caseTop #readBack svg{display:none}
+}
+@media(max-height:480px){
+  .readTop{padding-top:max(5px,env(safe-area-inset-top));padding-bottom:5px}
+  .readBottom{padding-bottom:max(5px,env(safe-area-inset-bottom));padding-top:5px}
+  .readControls{padding:2px}
+  .readControls button,#readClose{min-height:34px}
+}
+/* Edition inspection */
+#openSleeve{background:var(--gold);color:#16241d;white-space:nowrap}
+#openSleeve:hover{background:#ffe6b9}
+.caseTop #readBack{background:#132526;color:var(--ink)}
+#insideTools{position:fixed;bottom:calc(var(--g) + 66px);left:calc((100% - var(--card) - var(--g)) / 2);transform:translateX(-50%);background:#0a171cf0;border:1px solid var(--line);padding:3px;display:flex;gap:2px;border-radius:28px;white-space:nowrap}
+#insideTools button{font-size:13px;padding:0 15px;min-height:34px;border:0;box-shadow:none;background:transparent}
+#insideTools button:hover{background:#234044}
+#insideTools button[aria-pressed=true]{background:#f8efe0;color:#152122}
+@media(max-width:760px),(max-height:520px){
+  #insideTools{left:50%;bottom:calc(max(var(--g), env(safe-area-inset-bottom)) + 107px)}
+  #insideTools button{padding:0 12px}
+  .caseTop{gap:5px}
+}
+@media(max-width:500px),(min-width:761px) and (max-width:930px){
+  .caseTop button:not(#returnCase) svg{display:none}
+  .caseTop #returnCase{gap:4px}
+  .caseTop #returnCase svg{width:15px;height:15px}
+  .caseTop button{font-size:13px;min-height:40px;padding:0 10px}
+}
+@media(max-width:360px){
+  .caseTop button{font-size:12px;padding:0 7px}
+  #insideTools button{padding:0 10px}
+}
+@media(max-width:335px){
+  .caseTop button{padding:0 5px}
+  .caseTop{gap:3px}
+}
+@media(max-height:520px) and (min-width:600px){
+  #insideTools{left:auto;right:var(--g);bottom:calc(max(var(--g), env(safe-area-inset-bottom)) + 52px);transform:none;flex-direction:column;border-radius:20px}
+}
+#editShelves{margin-left:auto;flex:none;color:#ffda9d;background:#ffc76812;border:1px solid #efcd9455;padding:0 13px;min-height:36px;font-size:14px}
+#editShelves svg{width:17px;height:17px}
+#editShelves:hover{background:#ffcc8733}
+@media(max-width:420px){#library h2{font-size:clamp(19px,6.1vw,26px)}#editShelves{font-size:13px;padding:0 10px}}
+@media(max-width:355px){#editShelves svg{display:none}}
+/* Keep the roofline clear on laptops without moving the other controls. */
+@media(min-width:1100px){
+  #actions{anchor-name:--room-actions}
+  #mouseLook{top:calc(max(var(--g),env(safe-area-inset-top)) + 3px);right:calc(max(var(--g),env(safe-area-inset-right)) + 614px);right:calc(anchor(--room-actions left) + 6px)}
+}

@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#102625">
+  <meta name="description" content="Step inside DonLogan’s Film Room and explore his collection of 4K and Blu-ray editions.">
+  <title>DonLogan’s Film Room</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='9' fill='%23102725'/%3E%3Cg opacity='.94'%3E%3Ccircle cx='10' cy='18' r='5' fill='%23ff9144'/%3E%3Ccircle cx='18' cy='18' r='5' fill='%2344cc7b'/%3E%3Ccircle cx='26' cy='18' r='5' fill='%2354baf9'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./room.css?v=d2540071cf6b">
+  <link rel="stylesheet" href="./extra.css?v=d2540071cf6b">
+  <link rel="stylesheet" href="./arrange.css">
+<link rel="stylesheet" href="./trip.css?v=d2540071cf6b">
+  <link rel="stylesheet" href="./cinema.css">
+</head>
+<body>
+  <svg aria-hidden="true" id="symbols" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.75"/><path d="M15 15l5.75 5.75"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19L19 5"/></symbol>
+    <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2.2C13 12 12 12.5 12 14M12 17v.1"/></symbol>
+    <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="flip" viewBox="0 0 24 24"><path d="M5 9C7 4 18 4 20 10M20 6v4h-4M19 15c-2 5-13 5-15-1M4 18v-4h4"/></symbol>
+    <symbol id="drop" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5m-13 9h16"/></symbol>
+    <symbol id="television" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2.5"/><path d="M8 21h8M10 8l5 3-5 3z"/></symbol>
+    <symbol id="shelves" viewBox="0 0 24 24"><path d="M3 4h4v15H3zM7 4h4v15H7zM13 5l3.8-1 3.8 14.5-3.8 1zM2 20h20"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+    <symbol id="return" viewBox="0 0 24 24"><path d="M9 6L3 12l6 6M3 12h13a5 5 0 0 0 5-5V5"/></symbol>
+    <symbol id="home" viewBox="0 0 24 24"><path d="M2 11l10-8 10 8M5 9v11h5v-6h4v6h5V9"/></symbol>
+    <symbol id="sofaIcon" viewBox="0 0 24 24"><path d="M4.5 10V7a3 3 0 0 1 3-3h9a3 3 0 0 1 3 3v3M12 4v9M4 18v2m16-2v2"/><path d="M4 10a2 2 0 0 1 2 2v1h12v-1a2 2 0 0 1 4 0v4a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2Z"/></symbol>
+    <symbol id="lieIcon" viewBox="0 0 24 24"><circle cx="5" cy="7" r="2.3"/><path d="M8 10l4 3 4-2 5 2M2 12l6 5h14M8 17v3m12-3v3"/></symbol>
+    <symbol id="tune" viewBox="0 0 24 24"><path d="M3 5h5m5 0h8M3 12h10m5 0h3M3 19h3m5 0h10"/><circle cx="10.5" cy="5" r="2.1"/><circle cx="15.5" cy="12" r="2.1"/><circle cx="8.5" cy="19" r="2.1"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></symbol>
+  </svg>
+  <canvas id="view" aria-label="Three-dimensional film room. Use the collection browser to select a case by name." tabindex="0"></canvas>
+  <div id="shade"></div>
+  <header>
+    <div id="identity">
+      <div class="mark" aria-hidden="true"><i></i><i></i><i></i></div>
+      <h1>DonLogan’s Film Room</h1>
+    </div>
+    <div class="row" id="actions">
+      <button id="openLibrary" title="Browse collection (/)"><svg><use href="#search"/></svg><span>Collection</span></button>
+      <button id="tvButton" title="Screening room" aria-label="Screening room"><svg><use href="#television"/></svg><span>TV</span></button>
+      <button id="openSeats" class="icon" title="Choose a seat" aria-label="Choose a seat" aria-haspopup="dialog"><svg><use href="#sofaIcon"/></svg><span>Seats</span></button>
+      <button id="homeView" class="icon" aria-label="Return to entrance" title="Return to entrance (H)"><svg><use href="#home"/></svg></button>
+      <button id="openSettings" class="icon" aria-label="Graphics and controls" aria-keyshortcuts="Z" title="Graphics &amp; controls (Z)"><svg><use href="#tune"/></svg></button>
+      <button id="openHelp" class="icon" aria-label="How to explore" title="How to explore (?)"><svg><use href="#help"/></svg></button>
+    </div>
+  </header>
+  <output id="fps" hidden>— FPS</output>
+  <a id="profileLink" hidden target="_blank" rel="noopener noreferrer" href="https://letterboxd.com/oy_vey_its_jake/">DonLogan’s Letterboxd ↗</a>
+  <div id="loading" role="status">
+    <div class="mark"><i></i><i></i><i></i></div>
+    <h2>DonLogan’s Film Room</h2>
+    <div id="loadingText">Opening the room…</div>
+    <progress max="1" value="0"></progress>
+    <noscript>Enable JavaScript to enter the room.</noscript>
+  </div>
+  <div id="explore" hidden>
+    <button id="mouseLook" type="button" aria-pressed="false" aria-keyshortcuts="Q" title="Look around without dragging (Q)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></svg>
+      Mouse look <kbd id="lookKey">Q</kbd>
+    </button>
+    <div id="lookPrompt" role="status" hidden>Press <kbd>Q</kbd> for mouse look</div>
+    <nav id="excursion" aria-label="Walking directions"></nav>
+    <div id="doorFade" hidden></div>
+    <button id="target" hidden></button>
+    <div id="seatActions" hidden>
+    <button id="posture" type="button" aria-keyshortcuts="X"><svg><use href="#lieIcon"/></svg><span>Lie down</span></button>
+    <button id="standUp" type="button" hidden aria-keyshortcuts="C" title="Stand up and turn on the lights (C)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      Stand up <kbd>C</kbd>
+    </button>
+    </div>
+    <button type="button" id="jumpTouch" aria-label="Jump" title="Hold to keep jumping">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10l7-7 7 7M12 3v13M5 21h14"/></svg>
+      Jump
+    </button>
+    <div id="joystick" aria-label="Drag to move"><span></span></div>
+    <div id="tips" class="glass">
+      <span class="mouse">WASD to walk · Space to jump <b>·</b> <span id="lookTip">Q for mouse look</span> <b>·</b> Z for settings <b>·</b> Click a case</span>
+      <span class="touch">Tap the floor or use the stick to walk<br>Drag to look · Tap a case</span>
+      <button class="icon" id="hideTips" aria-label="Dismiss tips"><svg><use href="#close"/></svg></button>
+    </div>
+  </div>
+  <aside id="library" class="panel" hidden aria-labelledby="libraryTitle">
+    <div class="row between">
+      <h2 id="libraryTitle">Collection</h2>
+      <button id="editShelves"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18m18-18v18M3 11h18M3 20h18M7 6v5m4-7v7m3-6 3 6M7 14v6m4-5v5m6-7v7"/></svg>Edit shelves</button>
+      <button class="icon" data-close aria-label="Close collection"><svg><use href="#close"/></svg></button>
+    </div>
+    <p id="totals"></p>
+    <label id="field"><svg><use href="#search"/></svg><input type="search" placeholder="Find a film, year or box set" autocomplete="off" aria-label="Search films" id="query"></label>
+    <div id="filters" class="row">
+      <button aria-pressed="true">All</button><button aria-pressed="false">4K</button><button aria-pressed="false">Blu-ray</button><button aria-pressed="false">Box sets</button><button aria-pressed="false">Criterion</button>
+      <button aria-pressed="false">Plays on TV</button><button aria-pressed="false">No TV clip</button>
+      <button aria-pressed="false" id="singlesOnly" title="Exclude all five box sets from this view">Standalone only</button>
+    </div>
+    <div id="results"></div>
+  </aside>
+  <section id="inspect" hidden aria-label="Inspect a case">
+    <div class="caseTop row">
+      <button id="returnCase"><svg><use href="#return"/></svg>Return to shelf</button>
+      <button id="readBack" hidden><svg><use href="#expand"/></svg><span>Read back</span></button>
+      <button id="openSleeve" hidden aria-expanded="false" aria-keyshortcuts="O" title="Open or close the case (O)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C10 4 6 3 2 4v15c4-1 8 0 10 2 2-2 6-3 10-2V4c-4-1-8 0-10 2v15"/></svg><span>Open case</span></button>
+    </div>
+    <div id="insideTools" hidden role="group" aria-label="Inspect inside">
+      <button data-face="0">Inside</button>
+      <button data-face="1">Insert</button>
+      <button data-face="2">Disc 1</button>
+      <button data-face="3">Disc 2</button>
+    </div>
+    <div id="tools" class="glass row">
+      <button id="insertDisc" title="Watch on TV (I)" aria-keyshortcuts="I"><svg><use href="#television"/></svg>Watch on TV</button>
+      <button id="flipCase" title="Flip (F)"><svg><use href="#flip"/></svg>Flip</button>
+      <button class="icon" id="smaller" aria-label="Zoom out" title="Zoom out (−)"><svg><use href="#minus"/></svg></button>
+      <button class="icon" id="bigger" aria-label="Zoom in" title="Zoom in (+)"><svg><use href="#plus"/></svg></button>
+      <button id="dropCase" title="Drop (G)"><svg><use href="#drop"/></svg>Drop</button>
+    </div>
+    <div id="rotateHint">Drag to turn · Scroll to zoom</div>
+    <aside id="card" class="panel">
+      <div class="row between">
+        <span id="ordinal"></span>
+        <div class="row"><button id="previous" class="icon" aria-label="Previous case"><svg style="transform:rotate(180deg)"><use href="#next"/></svg></button><button id="nextCase" class="icon" aria-label="Next case"><svg><use href="#next"/></svg></button></div>
+      </div>
+      <h2 id="title"></h2>
+      <div id="metadata"></div>
+      <div id="contents" hidden>
+        <h3 id="contentsTitle"></h3>
+        <ol id="tracks"></ol>
+      </div>
+      <p id="discChoice" hidden></p>
+      <div id="casePlayback" hidden>
+        <span id="caseStatus" role="status"></span>
+        <button id="caseSound">Mute</button>
+      </div>
+      <div id="caseClips" hidden></div>
+      <button id="assignClip">Add a clip for this disc</button>
+      <input type="file" accept="video/*" id="discFile" hidden>
+      <p id="discHint"></p>
+      <div id="sourceLine"></div>
+      <details>
+        <summary>Edition notes</summary>
+        <p id="notes"></p>
+      </details>
+    </aside>
+    <button id="mobileInfo"><svg><use href="#shelves"/></svg><span></span></button>
+  </section>
+  <button id="recover" hidden><svg><use href="#return"/></svg>Return to shelf</button>
+  <button id="stopDisc" hidden>Cancel <kbd>Esc</kbd></button>
+  <div id="notify" role="status" hidden></div>
+  <dialog id="settings" class="panel" aria-labelledby="settingsHeading">
+    <div class="row between">
+      <h2 id="settingsHeading">Graphics &amp; controls</h2>
+      <button class="icon" data-close aria-label="Close settings"><svg><use href="#close"/></svg></button>
+    </div>
+    <div id="signOptions"><h3>Collection sign</h3>
+      <div class="row" id="signStyles">
+        <button title="The DonLogan Collection">Brass</button>
+        <button title="DonLogan’s Film Archive">Art Deco</button>
+        <button title="Curated by DonLogan">Signature</button>
+      </div>
+      <p>Pick a style to see it above your shelves.</p>
+    </div>
+    <h3>Quality preset</h3>
+    <div id="presets" class="row"><button>Low</button><button>Balanced</button><button>High</button><button>Ultra</button></div>
+    <div id="pixelInfo"></div>
+    <div class="setting">
+      <label for="resolution">Render scale</label>
+      <input type="range" min="50" max="150" step="5" id="resolution"><output for="resolution" id="resolutionOut"></output>
+    </div>
+    <label class="setting"><span>Shadow quality</span>
+      <select id="shadows">
+        <option value="0">Contact only</option><option value="1024">Medium · 1K</option>
+        <option value="2048">High · 2K</option><option value="4096">Ultra · 4K</option>
+      </select>
+    </label>
+    <label class="setting"><span>Anti-aliasing</span><select id="samples"><option value="0">Off</option><option value="2">2× MSAA</option><option value="4">4× MSAA</option></select></label>
+    <div class="setting">
+      <label for="fov">Field of view</label>
+      <input type="range" min="45" max="95" step="1" id="fov"><output for="fov" id="fovOut"></output>
+    </div>
+    <div class="setting">
+      <label for="sensitivity">Look sensitivity</label>
+      <input type="range" min="25" max="225" step="5" id="sensitivity"><output for="sensitivity" id="sensitivityOut"></output>
+    </div>
+    <div class="setting mouseAxes" role="group" aria-label="Invert mouse">
+      <span>Invert mouse</span>
+      <label><input type="checkbox" id="invertX">Horizontal</label>
+      <label><input type="checkbox" id="invertY">Vertical</label>
+    </div>
+    <div class="setting">
+      <label for="pace">Walk speed</label>
+      <input type="range" min="50" max="160" step="5" id="pace"><output for="pace" id="paceOut"></output>
+    </div>
+    <label class="setting"><span>Show frame rate</span><input type="checkbox" id="monitor"></label>
+    <p id="settingsNote">Changes apply immediately and stay on this device.</p>
+    <div class="row between">
+      <button id="fullscreen"><svg><use href="#expand"/></svg>Fullscreen</button>
+      <button id="resetSettings">Auto-detect</button>
+    </div>
+  </dialog>
+  <dialog id="reader" aria-labelledby="readerTitle">
+    <div class="readTop"><h2 id="readerTitle"></h2><button id="readClose"><svg><use href="#return"/></svg>Back to case</button></div>
+    <div id="readStage"><canvas id="readCanvas" aria-label="Enlarged reverse artwork"></canvas><div role="status" id="readStatus"></div></div>
+    <div class="readBottom">
+      <div class="readControls">
+        <button id="readLess" class="icon" aria-label="Zoom out"><svg><use href="#minus"/></svg></button>
+        <output id="readScale" aria-label="Magnification"></output>
+        <button id="readMore" class="icon" aria-label="Zoom in"><svg><use href="#plus"/></svg></button>
+        <button id="readFit" title="Fit to screen">Fit</button>
+        <button id="readSharp" aria-pressed="true" title="Toggle print sharpening">Sharpen</button>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="seating" class="panel" aria-labelledby="seatTitle" aria-describedby="seatNote">
+    <div class="row between"><h2 id="seatTitle">Take a seat</h2><button class="icon" data-close aria-label="Close seating"><svg><use href="#close"/></svg></button></div>
+    <p id="seatNote">The lights dim while you relax.</p>
+    <div class="seatChoices">
+      <button data-seat="couch" aria-label="Sit on the couch">
+        <svg viewBox="0 0 104 62" aria-hidden="true">
+          <path d="M6 54H98M16 47v6m72-6v6"/>
+          <rect x="12" y="16" width="80" height="28" rx="6" fill="#84604a"/>
+          <path d="M39 17v17m26-17v17"/>
+          <rect x="14" y="34" width="76" height="13" rx="4" fill="#996d50"/>
+          <path d="M17 41h70M39 34v7m26-7v7"/>
+          <rect x="6" y="27" width="12" height="20" rx="4" fill="#694635"/><rect x="86" y="27" width="12" height="20" rx="4" fill="#694635"/>
+          <rect x="19" y="20" width="14" height="14" rx="3" transform="rotate(-12 26 27)" fill="#883f32"/><rect x="69" y="20" width="14" height="14" rx="3" transform="rotate(12 76 27)" fill="#244746"/>
+        </svg>
+        <strong>Sit on the couch</strong><small>Center view</small>
+      </button>
+      <button data-seat="recline" aria-label="Lie down">
+        <svg viewBox="0 0 104 62" aria-hidden="true">
+          <path d="M6 54H98M22 47v6m67-6v6"/>
+          <path d="M17 44 7 21q-2-6 4-7h5q4 0 6 4l9 15h60q5 0 5 5v5q0 4-5 4H22q-4 0-5-3Z" fill="#85614b"/>
+          <path d="M18 19q3-4 7-2l9 10 54 1q6 0 6 6H30Z" fill="#b3855d"/>
+          <rect x="20" y="14" width="18" height="11" rx="4" transform="rotate(37 29 19)" fill="#8e4033"/>
+          <path d="M17 40h78M68 6a9 9 0 1 0 10 12A11 11 0 0 1 68 6Z" fill="#f0c289"/><path d="M84 7v6m-3-3h6"/>
+        </svg>
+        <strong>Lie down</strong><small>Window-side chaise</small>
+      </button>
+      <button data-seat="chair" aria-label="Sit in the chair">
+        <svg viewBox="0 0 104 62" aria-hidden="true">
+          <path d="M16 54H88M31 43l-4 10m46-10 4 10"/>
+          <rect x="30" y="9" width="44" height="34" rx="8" fill="#9e5035"/>
+          <rect x="37" y="25" width="30" height="10" rx="5" fill="#652e27"/>
+          <rect x="27" y="35" width="50" height="10" rx="5" fill="#b05b36"/>
+          <path d="M24 27h7m45 0h5M26 27l3 13m49-13-3 13" stroke-width="3"/>
+        </svg>
+        <strong>Sit in the chair</strong><small>Angled view</small>
+      </button>
+    </div>
+  </dialog>
+  <dialog id="helpModal" class="panel" aria-labelledby="how">
+    <div class="row between"><h2 id="how">Make yourself at home</h2><button class="icon" data-close aria-label="Close help"><svg><use href="#close"/></svg></button></div>
+    <p>Explore <a href="https://boxd.it/Nwv9u" target="_blank" rel="noreferrer">the Letterboxd collection</a> at your own pace.</p>
+    <h3>Walk around</h3>
+    <p>Click or tap any open spot on the floor to walk there. Drag to look around. You can also steer with WASD, the arrow keys or the touch stick. Hold Shift to sprint. Tap Space or the Jump button to hop onto seats. Hold to keep jumping as you steer across rows.</p>
+    <p>Press Q for first-person mouse look. Move right to look right and up to look up. Look at a case, the TV or the floor and click. Press Q again or Esc to free the pointer.</p>
+    <p>For a quick look, hold the right mouse button and release it when you're done. Press Z to change sensitivity or invert either mouse axis.</p>
+    <h3>A night at Dink Donk</h3>
+    <p>Choose Cinema or press R to see the door to the right of the bar. Tap a door or press E to open it and walk through. Use the direction buttons for a guided walk or steer with WASD or the stick. Walk back the same way or press H to go home.</p>
+    <p>At the counter, tap or press E for free popcorn and a drink. Each red door leads to its own screen. Choose a film from your device or play a clip. Tap a seat or use the seating chart. Move to stand up.</p>
+    <p>Use T to choose a film, C for seats, K to pause or play and M for sound. When you’re seated, the controls fade during playback. Tap or move the mouse to bring them back. Open movie files to pick one or more movies that stay on this device until you reload. For the widest compatibility, use H.264 video and AAC sound in an MP4.</p>
+      <p>The cinema is outside the windows to the left of the TV. Walk closer to see the street below, or press V to stand by the glass.</p>
+      <p>Press R to face the back bar and click the brass placard for DonLogan’s Letterboxd.</p>
+      <button id="toBar">Visit the back bar</button>
+    <h3>Take a seat</h3>
+    <p>Click the couch or choose Seats to sit or lie down. Click the chair for a side view. The lights dim until you stand up or walk away, even if you pause the TV. Press C to sit or stand, or X to lie down or sit up.</p>
+    <div class="row"><button id="toCouch">Sit on the couch</button><button id="toRecline">Lie down</button><button id="toChair">Sit in the chair</button></div>
+    <h3>Pick a film</h3>
+    <p>Click or tap a case, aim at one and press E, or open Collection with /. Search works inside box sets too.</p>
+    <p>In Collection, choose Edit shelves to swap two cases. Save keeps the arrangement in this browser. Copy link shares that layout with friends.</p>
+    <h3>Take a closer look</h3>
+    <p>Choose Read back to see an enlarged cover. Scroll or pinch to zoom, then drag to move across the print. Toggle Sharpen to compare it with the source.</p>
+    <p>Drag to turn the case. Flip with F and zoom with the wheel, a pinch or the + and − buttons. Pan with two fingers or Shift and drag. On a small screen, tap the title for details.</p>
+    <p>On a Criterion edition, tap the cover or press O to open it. Choose Insert or Disc to take a closer look. Choose Inside to see the whole spread.</p>
+    <p>Click or tap empty space to put a case back on its shelf. You can also use the return arrow or Esc.</p>
+    <p>Drop with G, then return the case with Esc. Use the left and right arrows to browse nearby editions.</p>
+    <h3>Screening room</h3>
+    <p>The idle TV links to DonLogan’s Letterboxd. Pick up a playable case to start its clip. A box set starts with its first playable film. Choose another title inside to switch.</p>
+    <p>The clip loops as you read or return the case. A case without a clip leaves the TV alone. Watch on TV or I takes you to a seat. Press H to face the TV again.</p>
+    <p>Sound gets softer as you walk away. Use M for sound, K to pause or resume and T for the TV menu. You can also choose a scene manually from Clips.</p>
+    <p>In Collection, choose Standalone only to hide the box sets. Combine it with Plays on TV or No TV clip to see which discs work here. External only opens a scene on another site. No clip means there is no verified scene.</p>
+    <p>Choose Add your clips to play a video from your device. Press K to pause or resume. Close the player with T to watch on the wall while you walk.</p>
+    <h3>Explore together</h3>
+    <p>Select Join friends, then Join room. Use Copy invite link to invite friends. Each person must join and visit the same area or numbered auditorium. The count includes you. This room is public. Visitors can see your anonymous avatar. Playback and case selections stay on your device.</p>
+  </dialog>
+  <script>
+    if (location.protocol === 'file:') {
+      document.getElementById('loadingText').textContent='Open the gallery link or start the local web server in this folder to enter the room.';
+      document.querySelector('progress').hidden=true;
+    }
+  </script>
+  <script type="module" src="./room.js?v=d2540071cf6b"></script>
+</body>
+</html>
