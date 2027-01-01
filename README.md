@@ -10,6 +10,17 @@ Explore a 3D collection of 129 films, walk through Cinema Row with friends, and 
 - Walk past the bar and down the stairs, or select **Cinema ↗** for directions. Cross the street, pick up free popcorn and a drink, and choose a screen.
 - Use **Join friends** on the live site to share the space. Local movie playback stays on the device that opened the file.
 
+## Dink Donk Chess Club
+
+[Walk into the club](https://donlogan.thenext.chatgpt.site/?chess=club) or take the green door just to the right of the cinema. Select a table or aim at a board and press **E**. Each of the four public tables has its own game.
+
+- Pick a clock and a side, then use **Invite a friend** to copy the table link. Visitors can take an open seat or watch a game in progress. A link does not reserve a seat.
+- Tap a piece and its destination, or drag it. Legal destinations, the last move, checks, promotions and move history are shown on the board. Rematches swap sides.
+- Choose **Computer** for three practice levels or select a framed meme to play its puzzle. Practice is local and unrated.
+- The **Ratings** tab shows the ten highest casual ratings. Guest identity is stored in the browser. A fresh profile starts at 1200. Each player must make at least two moves for a result to count. An active player who disconnects for two minutes can lose the game.
+
+See [poster credits](dist/client/chess-art/credits.txt) and the [chess.js rules library license](dist/client/chess-LICENSE.txt).
+
 | Control | Action |
 | --- | --- |
 | WASD | Walk |
@@ -29,7 +40,7 @@ python -m http.server 8000 --bind 127.0.0.1 --directory dist/client
 
 Open [the local room](http://127.0.0.1:8000/) in a WebGL-capable browser. Add `?muted=1` to start with sound muted.
 
-The static preview supports solo exploration. Multiplayer uses the same-origin `/api/room` endpoint in `worker/index.js`. The deployed worker in `dist/server` expects a D1 database bound as `DB` and static files bound as `ASSETS`. The schema and migrations are in `db` and `drizzle`.
+The static preview supports solo exploration, computer chess and puzzles. Multiplayer uses the same-origin `/api/room` and `/api/chess` endpoints in `worker/index.js`. The deployed worker in `dist/server` expects a D1 database bound as `DB` and static files bound as `ASSETS`. The schema and migrations are in `db` and `drizzle`.
 
 ## Assets
 

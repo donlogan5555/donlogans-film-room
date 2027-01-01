@@ -1,6 +1,6 @@
-import {companion} from './companion.js?v=d2540071cf6b';
-import {readMkvAudio} from './mkv-info.js?v=d2540071cf6b';
-import {roomSound,localStereo} from './acoustics.js?v=d2540071cf6b';
+import {companion} from './companion.js?v=09928aa912d0';
+import {readMkvAudio} from './mkv-info.js?v=09928aa912d0';
+import {roomSound,localStereo} from './acoustics.js?v=09928aa912d0';
 
 // Public poster art is the same sheet used by the street. File references and
 // playback positions exist only in memory, and never enter guest messages.

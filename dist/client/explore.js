@@ -1,22 +1,24 @@
-import {createStride} from './stride.js?v=d2540071cf6b';
-import {directions} from './walkgrid.js?v=d2540071cf6b';
-import {createStairwell} from './stairwell.js?v=d2540071cf6b';
-import {createStreet} from './streetwalk.js?v=d2540071cf6b';
-import {doorway,passage} from './doors.js?v=d2540071cf6b';
-import {createProjection} from './show.js?v=d2540071cf6b';
-import {seatAudience} from './audience.js?v=d2540071cf6b';
-import {warmProjector} from './wall.js?v=d2540071cf6b';
+import {createStride} from './stride.js?v=09928aa912d0';
+import {directions} from './walkgrid.js?v=09928aa912d0';
+import {createStairwell} from './stairwell.js?v=09928aa912d0';
+import {createStreet} from './streetwalk.js?v=09928aa912d0';
+import {doorway,passage} from './doors.js?v=09928aa912d0';
+import {createProjection} from './show.js?v=09928aa912d0';
+import {seatAudience} from './audience.js?v=09928aa912d0';
+import {warmProjector} from './wall.js?v=09928aa912d0';
 
 const pi=Math.PI, distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const clamp=t=>Math.min(1,Math.max(0,t)),ease=t=>clamp(t)**2*(3-2*clamp(t));
 const turn=(from,to,t)=>from+Math.atan2(Math.sin(to-from),Math.cos(to-from))*t;
 const offset=(d,l)=>({x:d.x+l*Math.sin(d.yaw),z:d.z+l*Math.cos(d.yaw)});
 const flat=()=>0;
-export function createTrip({T,scene,eye,viewer,el,canvas,stepOutside,clear,top,flash,redraw,prepare,halt,faceBar}){
+export function createTrip({T,scene,eye,viewer,el,canvas,stepOutside,clear,top,flash,redraw,prepare,halt,faceBar,releaseLook}){
  const p=eye.position,nav=el('excursion'),fade=el('doorFade'),heading=document.querySelector('#identity h1');
  const far=eye.far,tip=el('target'),areaList=[],loads=new Map();
  let zone=0,area,journey=null,transition=null,chair=null,glide=null,shown,snacks=false,show,street,lobby,aud;
  const cinemaName='Dink Donk Cinemas',homeName='DonLogan’s Film Room';
+ const clubName='Dink Donk Chess Club',inScreen=()=>zone>=7&&zone<=9;
+ let club,boards;
  const snack={label:'Free popcorn + drink',snack:true};
  const screen={label:'Choose a film',screen:true};
  function decorate(a,door,title,to,exit,label,style){
@@ -30,7 +32,7 @@ export function createTrip({T,scene,eye,viewer,el,canvas,stepOutside,clear,top,f
  area=add(0,{scene,clear,top},1.78,[-9,-6.5,9,10,.22]);
  decorate(area,{x:-5.86,z:9.39,y:0,yaw:pi},'STAIRS',1,0,'Open the stairwell');
  function load(id){
-   if(id>=7)id=7;
+   if(id>=7&&id<=9)id=7;
    if(areaList[id])return Promise.resolve(areaList[id]);
    if(loads.has(id))return loads.get(id);
    const promise=build(id).catch(e=>{loads.delete(id);throw e});
@@ -50,8 +52,14 @@ export function createTrip({T,scene,eye,viewer,el,canvas,stepOutside,clear,top,f
      street=add(id,{scene:city,...createStreet(T,city)},1.43,[-20,-23,16,0,.23]);
      decorate(street,street.door,'APARTMENTS',1,1,'Enter the apartments',{street:true,trim:false});
      decorate(street,{...street.cinema,x:-3.48,z:-19.27,width:2.23,height:2.2},'CINEMA',3,0,'Enter Dink Donk Cinemas',{red:true,trim:false});
+     decorate(street,street.chess,'CHESS CLUB',10,0,'Enter the chess club',{street:true,trim:false});
+   }else if(id===10){
+     const [{createChessRoom},{createClub}]=await Promise.all([import('./chess-room.js?v=09928aa912d0'),import('./chess.js?v=09928aa912d0')]);
+     club=add(10,createChessRoom(T,redraw,clubName),1.7,[-5,-6,5,6,.15]);
+     decorate(club,club.portals[0],'STREET',2,2,'Return to Cinema Row',{street:true});
+     boards=createClub({name:clubName,update:(i,fen,status)=>{club.updateTable(i,fen,status);redraw()}});
    }else if(id===3){
-     const {createLobby}=await import('./lobby.js?v=d2540071cf6b');
+     const {createLobby}=await import('./lobby.js?v=09928aa912d0');
      lobby=add(3,await createLobby(T,redraw),1.06,[0,0,14,10,.125]);
      decorate(lobby,lobby.entry,'STREET',2,1,'Go outside',{trim:false,street:true});
      lobby.portals.forEach((d,i)=>decorate(lobby,d,'SCREEN 0'+(i+1),4+i,0,'Enter Screen '+(i+1),{trim:false,red:true}));
@@ -61,7 +69,7 @@ export function createTrip({T,scene,eye,viewer,el,canvas,stepOutside,clear,top,f
      decorate(a,a.door,'SCREEN 0'+(id-3),id+3,0,'Enter auditorium '+(id-3),{red:true});
    }else{
      if(!aud){
-       const {createAuditorium}=await import('./auditorium.js?v=d2540071cf6b');
+       const {createAuditorium}=await import('./auditorium.js?v=09928aa912d0');
        const data=await createAuditorium(T);
        aud=add(7,data,1.78,[-10,-2,11,20,.115]);
        if(typeof HTMLCanvasElement!=='undefined'){
@@ -89,7 +97,10 @@ export function createTrip({T,scene,eye,viewer,el,canvas,stepOutside,clear,top,f
    if(zone===1){
      go('Street ↓',1,true);go('Film room ↑',0);
    }else if(zone===2){
-     go('Walk to cinema',1,true);go('Apartments',0);
+     go('Walk to cinema',1,true);go('Chess club',2);go('Apartments',0);
+   }else if(zone===10){
+     club.tables.forEach((t,i)=>menu('Table '+(i+1),()=>use(tableAction(i)),i===0));
+     go('Street',0);
    }else if(zone===3){
      menu(snacks?'Refill':'Free snacks',()=>use(snack),true);
      for(let i=1;i<=3;i++)go('Screen '+i,i);
@@ -115,7 +126,8 @@ export function createTrip({T,scene,eye,viewer,el,canvas,stepOutside,clear,top,f
    const body=document.body;
    if(zone){body.dataset.away=String(zone);el('tips').hidden=true}
    else delete body.dataset.away;
-   heading.textContent=[homeName,'The stairwell','Cinema Row',cinemaName][zone]||'Screen 0'+(zone>6?zone-6:zone-3);
+   boards?.active(zone===10);
+   heading.textContent=zone===10?clubName:[homeName,'The stairwell','Cinema Row',cinemaName][zone]||'Screen 0'+(zone>6?zone-6:zone-3);
    eye.far=zone===2?180:far;eye.updateProjectionMatrix();
    stepOutside.setActive?.(zone===0||zone===2);
    if(street){
@@ -127,7 +139,7 @@ export function createTrip({T,scene,eye,viewer,el,canvas,stepOutside,clear,top,f
  function home(){
    if(!zone&&!journey&&!transition)return;
    halt();transition?.door.open(0);transition?.entry?.open(0);fade.hidden=true;transition=journey=chair=glide=null;
-   if(zone>=7){show.leave();setZoom(1)}
+   if(inScreen()){show.leave();setZoom(1)}
    zone=0;area=areaList[0];area.stride.reset();snacks=false;snack.label='Free popcorn + drink';status();
  }
  function look(yaw,pitch,t=1){
@@ -136,15 +148,15 @@ export function createTrip({T,scene,eye,viewer,el,canvas,stepOutside,clear,top,f
  function ground(){p.y=area.height(p.x,p.z)+area.eyeHeight}
  function spawn(tr){
    const {door:d}=tr;d.open(0);
-   if(zone>=7)show.leave();
+   if(inScreen())show.leave();
    if(d.to<3){snacks=false;snack.label='Free popcorn + drink'}
    zone=d.to;area=areaList[zone];area.stride.reset();
    const entry=area.doors[d.exit],q=offset(entry,zone===3?1.05:1.36);
    tr.entry=entry;tr.dest=q;entry.open(1);
    p.x=q.x;p.z=q.z;ground();tr.to=p.clone();
-   const pitch=[-.08,d.exit?.13:-.34,.005,-.10][zone]??(zone>6?-.035:-.095);
+   const pitch=zone===10?-.10:[-.08,d.exit?.13:-.34,.005,-.10][zone]??(zone>6?-.035:-.095);
    let yaw=entry.yaw+pi;
-   if(zone>=7){
+   if(inScreen()){
      yaw=-.27;aud.doors[0].to=zone-3;aud.setRoom(zone-6);show.enter(zone-6);
    }
    if(zone===3&&d.exit===0)yaw=.28;
@@ -177,6 +189,7 @@ export function createTrip({T,scene,eye,viewer,el,canvas,stepOutside,clear,top,f
      tr.entry.open(1-ease((t-.16)/.38));shade=1-ease(t/.4);
      if(t>=.55){
        tr.entry.open(0);transition=null;fade.hidden=true;halt();buttons();
+       if(zone===10)flash('Choose a table or select a poster for a puzzle.');
        if(zone===3&&d.exit===0)flash('Free popcorn and a drink at the counter');
      }
    }
@@ -232,7 +245,7 @@ export function createTrip({T,scene,eye,viewer,el,canvas,stepOutside,clear,top,f
    // On a bank, step down to the walkway in front of the nearest seat.
    // Navigation beyond that point still uses the normal floor-only grid.
    let start=p;
-   if(zone>=7&&area.top(p.x,p.z)!=null){
+   if(inScreen()&&area.top(p.x,p.z)!=null){
      const seat=area.seats.reduce((a,b)=>distance(b,p)<distance(a,p)?b:a);
      start=seat.foot;
    }else if(typeof area.top==='function'&&area.top(p.x,p.z)!=null){
@@ -249,7 +262,7 @@ export function createTrip({T,scene,eye,viewer,el,canvas,stepOutside,clear,top,f
    journey={route,finish,steer};buttons();
  }
  function takeSeat(s){
-   if(transition||zone<7)return;
+   if(transition||!inScreen())return;
    if(chair===s)return;
    guide(s.foot||s.aisle,()=>{
      chair=s;framing=seatFraming(s);glide={from:p.clone(),t:0};buttons();
@@ -268,15 +281,39 @@ export function createTrip({T,scene,eye,viewer,el,canvas,stepOutside,clear,top,f
      preload(action.to);
      const q=offset(action,zone===3?.97:1.29);
      guide(q,()=>begin(action));
+   }else if(action.table){
+     const t=club.tables[action.table-1];
+     guide(t.stand,()=>atBoard(action.table,action.exercise));
    }else if(action.snack){
      if(atCounter())getSnack();
      else guide(lobby.snack,()=>{look(0,-.14);getSnack()});
    }else if(action.seat)takeSeat(action.seat);
    else if(action.screen)program();
  }
+ function tableAction(i){return {label:'Play or watch · Table '+(i+1),table:i+1}}
+ function atBoard(n,exercise){
+   halt();releaseLook?.();if(document.pointerLockElement)document.exitPointerLock();
+   look(0,-.6);tip.hidden=true;boards.open(n,exercise);
+ }
+ async function invite(n){
+   if(zone||journey||transition)return;
+   try{
+     await load(10);
+     if(zone||journey||transition||document.querySelector('dialog[open]'))return;
+     prepare();zone=10;area=club;area.stride.reset();
+     const {x,z}=n?club.tables[n-1].stand:offset(club.doors[0],1.36);
+     p.x=x;p.z=z;ground();look(0,-.10);status();
+     if(n)atBoard(n);else flash('Choose a table or select a poster for a puzzle.');
+     const link=new URL(location.href);link.searchParams.delete('chess');history.replaceState(history.state,'',link);
+   }catch(e){console.warn(e);flash('Could not open the board. Try the club on Cinema Row.')}
+ }
  function near(){
    if(transition||journey||chair)return;
    if(atCounter())return snack;
+   if(zone===10){
+     const i=club.tables.findIndex(t=>distance(t,p)<1.62);
+     if(i>=0)return tableAction(i);
+   }
    const d=area.doors.find(a=>distance(a,p)<(zone===3?1.4:2.1)&&Math.cos(viewer.yaw-a.yaw)>-.3);
    if(d)return d;
  }
@@ -295,7 +332,23 @@ export function createTrip({T,scene,eye,viewer,el,canvas,stepOutside,clear,top,f
      bounds.max.set(11.62,above?.8:1.61,above?4.614:4.68);
      if((p.z>=4.56||atCounter())&&ray.ray.intersectsBox(bounds))return snack;
    }
-   if(zone>=7){
+   if(zone===10){
+     let best=Infinity,choice;
+     club.tables.forEach(({x,z},i)=>{
+       bounds.min.set(x-1.2,.01,z-.58);bounds.max.set(x+1.2,1.16,z+.58);
+       if(ray.ray.intersectBox(bounds,v)&&p.distanceTo(v)<best){best=p.distanceTo(v);choice=tableAction(i)}
+     });
+     for(const art of club.posters){
+       const {x,y,z,w,h,d}=art;
+       bounds.min.set(x-w/2,y-h/2,z-d/2);bounds.max.set(x+w/2,y+h/2,z+d/2);
+       if(ray.ray.intersectBox(bounds,v)&&p.distanceTo(v)<best){
+         const i=club.tables.reduce((a,t,j)=>distance(t,art)<distance(club.tables[a],art)?j:a,0);
+         best=p.distanceTo(v);choice={table:i+1,exercise:art.exercise,label:'Puzzle · '+art.label};
+       }
+     }
+     return choice;
+   }
+   if(inScreen()){
      if(ray.intersectObject(aud.screen,false).length&&!show?.selected())return screen;
      let best=Infinity,picked;
      for(const s of aud.seats){
@@ -309,7 +362,7 @@ export function createTrip({T,scene,eye,viewer,el,canvas,stepOutside,clear,top,f
  }
  function activate(ray){
    const action=ray?(target(ray)||near()):shown;
-   if(action)use(action);else if(zone>=7)seat();
+   if(action)use(action);else if(inScreen())seat();
  }
  function click(ray){
    if(transition)return;
@@ -362,9 +415,9 @@ export function createTrip({T,scene,eye,viewer,el,canvas,stepOutside,clear,top,f
      if(!supported)ground();
    }
  }
- function seat(){if(zone>6&&!transition)chair?stand():show.seats()}
- function playback(code){if(zone>6&&!transition)show.toggle(code)}
- function program(){if(zone>6&&!transition)show.program()}
+ function seat(){if(inScreen()&&!transition)chair?stand():show.seats()}
+ function playback(code){if(inScreen()&&!transition)show.toggle(code)}
+ function program(){if(inScreen()&&!transition)show.program()}
  // Let the picture take priority while seated, preserving touch and keyboard controls.
  let lastInput=0,dimmed=false;
  function controls(hidden){
@@ -385,14 +438,15 @@ export function createTrip({T,scene,eye,viewer,el,canvas,stepOutside,clear,top,f
      if(Array.isArray(values))lobby.doors.forEach((d,i)=>{if(d!==transition?.door&&d!==transition?.entry)d.open(values[i]||0)});
      redraw();
    }
-    area.fadeCrowd?.(eye);
-   if(zone>=7){
+   if(zone===10)club.step();
+   area.fadeCrowd?.(eye);
+   if(inScreen()){
      show.step(dt);
      if(aud.drawAudience?.(zone-6,performance.now()/1000,chair,show.dim(),show.playing()))redraw();
    }
  }
  buttons();
- return {use,activate,target,near,home,cancel,step,walk,click,seat,playback,program,prompt:a=>shown=a,
+ return {invite,use,activate,target,near,home,cancel,step,walk,click,seat,playback,program,prompt:a=>shown=a,
    locationInfo:()=>({zone,scene:area.scene,height:area.height,eyeHeight:area.eyeHeight,seats:area.seats,top:typeof area.top==='function'?area.top:undefined}),
    get canJump(){return !transition&&!chair&&!journey},
    get zone(){return zone},get away(){return zone!==0},get moving(){return !!(transition||journey)},

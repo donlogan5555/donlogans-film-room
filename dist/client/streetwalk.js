@@ -78,6 +78,7 @@ export function createStreet(T,city){
   const pavement=-12.072,road=-12.204,far=-11.77,lobby=-11.86;
   const door={x:0,y:pavement,z:-1.20,yaw:Math.PI};
   const cinema={x:-3.74,y:lobby,z:-19.01,yaw:-Math.PI/4};
+  const chess={x:7.275,y:far,z:-19.48,yaw:0,width:1.42,height:2.26};
   let seed=123;
   const random=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296);
   const pick=a=>a[Math.floor(random()*a.length)];
@@ -661,6 +662,6 @@ export function createStreet(T,city){
   finish(solid,map,'Plaza, apartment entrance and cinema canopy');
   finish(flats,district,'Apartments above the street');
   finish(bloom,map,'Light on the wet plaza',true);
-  return {group,door,cinema,clear,height,top,rounds,fadeCrowd:crowdFade(T,city,city),
+  return {group,door,cinema,chess,clear,height,top,rounds,fadeCrowd:crowdFade(T,city,city),
     furniture:furniture.concat(benches.map(bench=>bench.bounds))};
 }

@@ -1,4 +1,115 @@
 import {globe,can,lasagna,fondue} from './specials.js';
+// The projecting blade, lintel and brass door share the same cut metal knight.
+function knightSeal(c,x,y,r){
+  c.save();c.translate(x,y);c.scale(r/50,r/50);
+  const ink='#0b3034';
+  for(const [radius,tint] of [[50,'#ffe5a1'],[47,ink],[43,'#f5ac4d']]){
+    c.fillStyle=tint;c.beginPath();c.arc(0,0,radius,0,Math.PI*2);c.fill();
+  }
+  for(let j=0;j<16;j++){
+    c.fillStyle='#ffdc84';c.beginPath();c.moveTo(0,0);c.lineTo(-4,-43);c.lineTo(4,-43);
+    c.fill();c.rotate(Math.PI/8);
+  }
+  c.fillStyle=ink;c.beginPath();c.moveTo(-19,24);
+  c.bezierCurveTo(-18,10,-4,8,-4,-4);c.lineTo(-21,5);c.lineTo(-30,-1);
+  c.lineTo(-27,-9);c.lineTo(-14,-23);c.lineTo(-14,-35);c.lineTo(-4,-29);
+  c.bezierCurveTo(22,-30,25,-4,25,24);c.closePath();c.fill();
+  c.fillRect(-23,26,47,5);c.fillStyle='#ffe7a7';
+  c.beginPath();c.arc(-13,-14,2.3,0,2*Math.PI);c.fill();
+  c.beginPath();c.moveTo(0,-25);c.quadraticCurveTo(23,-19,19,21);
+  c.quadraticCurveTo(17,-16,0,-25);c.fill();c.restore();
+}
+
+// A small local atlas keeps the lettering and chessmen sharp at walking distance.
+// The two demonstration boards show the Najdorf and the Queen's Gambit Declined.
+function chessEnamel(){
+  const board=document.createElement('canvas');board.width=1280;board.height=832;
+  const c=board.getContext('2d'),gold='#efae56',ivory='#ffe8ac',ink='#0a292e';
+  function rect(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h)}
+  function text(str,x,y,font,width,color){
+    c.font=font;c.textAlign='center';c.textBaseline='middle';c.fillStyle=color;c.fillText(str,x,y,width);
+  }
+  const enamel=c.createLinearGradient(0,0,0,180);
+  enamel.addColorStop(0,ink);enamel.addColorStop(.45,'#1c5852');enamel.addColorStop(1,'#081e28');
+  rect(0,0,1280,832,ink);rect(0,0,1280,180,enamel);
+  for(const side of [-1,1]){
+    c.save();c.translate(640,90);c.scale(side,1);
+    for(const t of [-1,1]){
+      rect(69,t*75-2,556,4,gold);rect(87,t*65-1,528,2,ivory);
+      for(let k=0;k<3;k++)rect(541+15*k,t*(12+11*k)-2,80-15*k,4,gold);
+    }
+    rect(536,-3,89,6,ivory);c.restore();
+  }
+  c.save();c.shadowColor='#ffa54e';c.shadowBlur=13;c.letterSpacing='8px';
+  text('DINK DONK',330,96,'900 116px "Trebuchet MS",Arial,sans-serif',434,ivory);
+  text('CHESS CLUB',955,96,'900 116px "Trebuchet MS",Arial,sans-serif',434,ivory);
+  c.restore();knightSeal(c,640,90,86);
+  function piece(p,x,y){
+    if(!p)return;
+    const white=p===p.toUpperCase(),kind=p.toLowerCase(),edge=white?'#5f291e':'#140e1b';
+    c.save();c.translate(x,y);c.lineWidth=1.4;c.lineJoin='round';
+    c.fillStyle=white?'#fff5cf':'#211624';c.strokeStyle=edge;
+    function disc(x,y,r){c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fill();c.stroke()}
+    function shape(...points){
+      c.beginPath();
+      for(let j=0;j<points.length;j+=2)c.lineTo(points[j],points[j+1]);
+      c.closePath();c.fill();c.stroke();
+    }
+    if(kind==='n'){
+      shape(-12,14,-9,5,-2,-2,-12,2,-17,-4,-9,-12,-9,-18,1,-14,8,-12,13,1,13,14);
+      c.fillStyle=white?edge:ivory;c.fillRect(-9,-9,3,3);c.fillStyle=white?'#fff5cf':'#211624';
+    }else{
+      shape(-13,14,-7,5,-6,-4,6,-4,7,5,13,14);
+      if(kind==='k'){
+        shape(-2,-20,2,-20,2,-17,6,-17,6,-14,2,-14,2,-10,-2,-10,-2,-14,-6,-14,-6,-17,-2,-17);
+        shape(-8,-2,-14,-10,-8,-13,0,-10,8,-13,14,-10,8,-2);
+      }else if(kind==='q'){
+        shape(-9,-2,-14,-15,-6,-9,0,-18,6,-9,14,-15,9,-2);
+        for(const i of [-1,0,1])disc(14*i,i?-15:-18,2);
+      }else if(kind==='r'){
+        shape(-9,-3,-13,-5,-13,-15,-7,-15,-7,-10,-3,-10,-3,-15,3,-15,3,-10,7,-10,7,-15,13,-15,13,-5,9,-3);
+      }else if(kind==='b'){
+        shape(-7,-2,-10,-9,0,-18,3,-14,-1,-6,6,-12,10,-9,7,-2);disc(0,-18,2);
+      }else disc(0,-8,7.5);
+      shape(-9,-2,9,-2,10,1,-10,1);
+    }
+    shape(-15,17,-13,12,13,12,15,17);
+    rect(-11,13,22,1.6,white?'#e2ad6b':'#91604f');c.restore();
+  }
+  const lines=[
+    ['SICILIAN DEFENCE','rnbqkb r',' p  pppp','p  p n  ','','   NP   ','  N     ','PPP  PPP','R BQKB R'],
+    ['QUEEN’S GAMBIT','rnbqk  r','ppp bppp','    pn  ','   p  B ','  PP    ','  N     ','PP  PPPP','R  QKBNR']
+  ];
+  for(const [i,[title,...rows]] of lines.entries()){
+    const u=440*i;
+    rect(u,192,436,436,'#482329');rect(u+7,199,422,422,gold);rect(u+10,202,416,416,'#301923');
+    for(let j=0;j<8;j++){
+      text('abcdefgh'[j],u+50+j*48,613,'bold 15px Georgia',14,ivory);
+      text(8-j,u+17,242+j*48,'bold 15px Georgia',14,ivory);
+      for(let k=0;k<8;k++){
+        const x=u+26+k*48,y=218+j*48;
+        rect(x,y,48,48,(k+j)%2?'#b9683d':'#ffda94');
+        piece(rows[j][k]?.trim(),x+24,y+24);
+      }
+    }
+    rect(u,638,436,188,'#132f34');
+    for(const y of [652,807])rect(u+14,y,408,4,gold);
+    text(title,u+218,736,'bold 46px Georgia,serif',391,ivory);
+    for(let k=0;k<11;k++)rect(u+130+k*16,672+8*(k%2),16,8,gold);
+    rect(u+122,783,192,3,gold);
+  }
+  // From the apartment the animated doorway isn't loaded yet. A recessed
+  // pair of leaves behind the reveal closes the gap in the street elevation.
+  for(const u of [884,1080]){
+    rect(u,192,192,628,gold);rect(u+5,197,182,618,'#143f41');
+    rect(u+22,228,148,341,ink);rect(u+30,235,132,325,'#385359');
+    rect(u+22,600,148,183,ink);rect(u+30,608,132,167,'#123034');
+    rect(u+(u===884?154:28),479,11,111,ivory);
+    knightSeal(c,u+96,372,52);
+  }
+  return board;
+}
+
 // Architectural details of the streets around the lobby. Batched static geometry,
 // shared atlases, and one additive pass for window and streetlamp light.
 export function boulevard(T,city,redraw,cinemaPoint){
@@ -60,7 +171,7 @@ export function boulevard(T,city,redraw,cinemaPoint){
   const storefronts=[
     ['GAINS','Vegan Diner','#59ed90','#fff3bf',''],
     ['THE MELTING POT','','#00c5bb','#fff3c9','FONDUE'],
-    ['VIDEO','24 HRS','#f43d82','#ffe1a1','VIDEO'],
+    ['CHESS CLUB','','#49d7b9','#ffe6ac','CHESS'],
     ['NUDDEL','OPEN LATE','#ee4737','#ffdb71','RAMEN']
   ];
   const displays=[];
@@ -80,6 +191,18 @@ export function boulevard(T,city,redraw,cinemaPoint){
       for(const a of [x+32,x+304])rect(a,y+41,176,4,'#ffac57');
       type('THE',x+256,y+42,33,'#ffc264',77,5);
       type(name.slice(4),x+256,y+98,76,paper,454,7,'900');
+    }else if(i===2){
+      // Opaline pendant and scalloped shade above each display board.
+      rect(x+4,y+4,504,151,'#442437');
+      for(let j=0;j<18;j++)rect(x+9+j*28,y+6,12,146,'#77343a');
+      pool(x+256,y+99,231,175,'#ff8d36fd');
+      rect(x+251,y,10,59,'#201c27');
+      ctx.beginPath();ctx.ellipse(x+256,y+99,84,28,0,0,2*Math.PI);
+      ctx.fillStyle='#fff7c3';ctx.fill();
+      ctx.beginPath();ctx.ellipse(x+256,y+98,99,58,0,Math.PI,2*Math.PI);
+      ctx.fillStyle='#143f40';ctx.fill();
+      rect(x+154,y+94,204,8,paper);rect(x+230,y+38,52,10,'#e6b561');
+      pool(x+256,y+117,116,74,'#ffe79ac4');
     }else{
       type(name,x+256,y+68,80,paper,442,19);
       type(sub,x+256,y+118,22,'#ffeacf',308,6);
@@ -132,6 +255,12 @@ export function boulevard(T,city,redraw,cinemaPoint){
       rect(bx+15,1345,134,638,'#092938');
       fondue(ctx,bx+82,1423,.93);
       for(let k=0;k<blade.length;k++)type(blade[k],bx+82,1524+k*76,81,'#bcfff0',117,13,'900');
+    }else if(i===2){
+      rect(bx+14,1343,136,642,'#0a3335');
+      pool(bx+82,1419,77,93,'#ffac37dc');
+      knightSeal(ctx,bx+82,1420,59);
+      for(let k=0;k<blade.length;k++)type(blade[k],bx+82,1536+k*91,103,paper,112,9,'900');
+      for(let k=0;k<7;k++)rect(bx+26+k*16,1960+(k%2)*8,16,8,paper);
     }else for(let k=0;k<blade.length;k++)type(blade[k],bx+82,1420+k*123,111,paper,116,18);
     displays.push({label:[x+3,y+4,x+509,y+152],glass:[x+4,y+163,x+507,y+532],
       cloth:[x+4,y+550,x+506,y+597],blade:[bx+3,1332,bx+161,1995],tint,paper});
@@ -335,7 +464,7 @@ export function boulevard(T,city,redraw,cinemaPoint){
     shine(x,z+1.35,1.65,3.8,asphalt+.021,col,.39);
   }
   // The poster sheet has three upright prints per row, ordered left to
-  // right at VIDEO, NUDDEL and the two cinema walls. quad() uses 2048 units.
+  // right at the chess club, NUDDEL and the two cinema walls. quad() uses 2048 units.
   function printUV(row,col){
     const w=2048/3,h=2048/4;
     return [(col+.013)*w,(row+.013)*h,(col+.987)*w,(row+.987)*h];
@@ -521,6 +650,58 @@ export function boulevard(T,city,redraw,cinemaPoint){
     shine(x+2.68,z+3.21,2.73,3.95,asphalt+.026,0x6fff93,.73);
     batch(faces,tex,'GAINS Vegan Diner');
   }
+  function chessClub(x,z,w){
+    const {label,glass,tint,paper}=displays[2],faces=blocks(),art=chessEnamel();
+    const uv=(a,b,r,s)=>[a*2048/art.width,b*2048/art.height,r*2048/art.width,s*2048/art.height];
+    const ink=0x102631,teal=0x184445,gold=0xc1864a,bronze=0x593039;
+    const center=x+w/2,Y=slab;
+    // The door opening is shared with the hinged pair in streetwalk.js.
+    panel(center-.83,z+.255,center+.83,z+.255,Y,2.28,0xffffff,uv(885,194,1271,816),faces);
+    box(x,Y+2.26,z+.455,w,.73,.46,ink,gold,teal);
+    panel(x+.025,z+.466,x+w-.025,z+.466,Y+2.298,.657,0xffffff,uv(3,2,1277,178),faces);
+    for(const y of [2.26,2.955])box(x-.02,Y+y,z+.506,w+.04,.039,.50,gold,paper,bronze);
+    deck(x,z+.49,w,.49,Y+2.255,bronze);
+    for(let k=0;k<19;k++){
+      const u=x+.16+(w-.32)*k/18;
+      deck(u-.027,z+.46,.054,.064,Y+2.25,paper);
+    }
+    for(const [i,side] of [-1,1].entries()){
+      const p=center+side*1.55,l=p-.62,r=p+.62;
+      // A pendant lights a pair of sloped walnut boards in recessed bays.
+      // The books occupy the back plane so they shift behind the pieces.
+      panel(p-.73,z+.07,p+.73,z+.07,Y+.35,1.57,0x996452,glass);
+      panel(l,z+.12,r,z+.12,Y+1.81,.445,0xffffff,label);
+      for(const u of [l,r])panel(u,z+.07,u,z+.38,Y+.44,1.82,bronze);
+      box(l,Y,z+.375,1.24,.62,.37,bronze,gold,ink);
+      const u=i*440;
+      panel(l+.03,z+.39,r-.03,z+.39,Y+.135,.44,0xffffff,uv(u+3,641,u+433,822),faces);
+      quad([p-.57,Y+.635,z+.36],[p+.57,Y+.635,z+.36],
+        [p+.57,Y+1.774,z+.217],[p-.57,Y+1.774,z+.217],0xffffff,uv(u+2,194,u+434,626),faces);
+      for(const h of [.058,.59,1.79]){
+        box(l-.026,Y+h,z+.405,1.292,.044,.36,gold,paper,bronze);
+      }
+      for(const t of [-1,1]){
+        const a=p+t*.652;
+        box(a-.071,Y,z+.411,.142,2.26,.42,teal,gold,ink);
+        for(const f of [-.045,0,.045])box(a+f-.01,Y+.11,z+.429,.02,2.04,.02,gold,paper,bronze);
+        for(const h of [.11,.64,1.75,2.11])box(a-.086,Y+h,z+.449,.172,.048,.115,gold,paper,bronze);
+      }
+      halo(p,Y+1.98,z+.39,1.54,1.21,0xffaf5f,.54);
+      shine(p,z+1.04,2.36,3.02,Y+.015,0xff964b,.74);
+    }
+    // Checkerboard border around a short green entry mat.
+    deck(center-.805,z+1.63,1.61,1.35,Y+.009,ink);
+    for(let k=0;k<14;k++)for(let j=0;j<2;j++){
+      deck(center-.805+k*.115,z+1.63-j*.115,.115,.115,Y+.011,(k+j)%2?gold:ink);
+    }
+    for(const t of [-1,1]){
+      deck(center+.74*t-.012,z+1.37,.024,1.06,Y+.012,gold);
+    }
+    halo(center,Y+2.61,z+.524,5.18,1.83,tint,.18);
+    shine(center,z+1.64,4.5,3.48,Y+.019,tint,.48);
+    const tex=new T.CanvasTexture(art);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=8;
+    batch(faces,tex,'Dink Donk Chess Club');
+  }
   function shop(x,z,w,id,top){
     const {label,glass,cloth,blade,tint,paper}=displays[id];
     const inner=x+(x<0?w:0),sign=x<0?1:-1,Y=slab;
@@ -542,6 +723,14 @@ export function boulevard(T,city,redraw,cinemaPoint){
           0xffffff,printUV(id-2,k),print,1.12);
       }
     }else terrace(x,z,top,w,id);
+    if(id!==0){
+      const q=inner+sign*.52,u=q-.49,v=q+.49,bottom=Y+(id>1?2.56:2.87),height=id>1?3.64:4.76;
+      for(const h of [bottom+.38,bottom+height-.28])box(u-.22,h,z+.35,1.43,.07,.085,0x292031,0x9b7770);
+      box(u,bottom,z+.42,.98,height,.24,0x1e1932,tint);
+      panel(u,z+.44,v,z+.44,bottom,height,0xffffff,blade);
+      halo(q,bottom+height*.5,z+.47,2.7,height*1.42,tint,id===1?.43:.66);
+    }
+    if(id===2)return chessClub(x,z,w);
     // Recessed shop bay, transom, striped sunshade and polished trim.
     box(x,Y-.35,z+.225,w,3.22,.4,0x23192a,0x5f415b);
     if(id===0){
@@ -582,11 +771,6 @@ export function boulevard(T,city,redraw,cinemaPoint){
       panel(side,z-3.98,side,z-.12,Y+.13,1.65,0xffffff,glass);
       panel(side,z-(sign>0?.12:3.95),side,z-(sign>0?3.95:.12),Y+1.83,.90,0xffffff,label);
     }
-    const q=inner+sign*.52,u=q-.49,v=q+.49,bottom=Y+(id>1?2.56:2.87),height=id>1?3.64:4.76;
-    for(const h of [bottom+.38,bottom+height-.28])box(u-.22,h,z+.35,1.43,.07,.085,0x292031,0x9b7770);
-    box(u,bottom,z+.42,.98,height,.24,0x1e1932,tint);
-    panel(u,z+.44,v,z+.44,bottom,height,0xffffff,blade);
-    halo(q,bottom+height*.5,z+.47,2.7,height*1.42,tint,id===1?.43:.66);
   }
   shop(-20.14,-16.93,4.3,0,-4.44);
   shop(10.24,-16.15,4.3,1,-4.92);
@@ -599,7 +783,7 @@ export function boulevard(T,city,redraw,cinemaPoint){
     quad(corner(0,0),corner(.81,0),corner(.81,1.2),corner(0,1.2),
       0xffffff,printUV(2,k),print,1.16);
   }
-  // The VIDEO shop blocks the far recess, so display the last title with
+  // The chess club blocks the far recess, so display the last title with
   // the three illuminated cases on the return wall beyond the ticket desk.
   for(const [k,v] of [7.74,6.32,4.9,3.48].entries()){
     function frame(depth,half,low,high,colour,uv=white,buf=normal,gain=1){
@@ -626,8 +810,7 @@ export function boulevard(T,city,redraw,cinemaPoint){
     bulbs(x,-9.96,x+1.8*d,-.9,-7.88,14,1.27);
   }
 
-  // RiN_LuX's Poll Center occupies just the near left corner. The video
-  // shop beside the cinema keeps its poster cases and both original signs.
+  // RiN_LuX's Poll Center occupies the near left corner.
   function pollCenter(){
     const board=document.createElement('canvas');
     board.width=1024;board.height=768;
