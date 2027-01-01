@@ -1,6 +1,6 @@
 # DonLogan’s Film Room
 
-[Visit the Film Room](https://donlogan.thenext.chatgpt.site/)
+[Visit the Film Room](https://dinkdonkcity.thenext.chatgpt.site/)
 
 Explore a 3D collection of 129 films, walk through Cinema Row with friends, and catch a screening at Dink Donk Cinemas.
 
@@ -10,9 +10,31 @@ Explore a 3D collection of 129 films, walk through Cinema Row with friends, and 
 - Choose **Apartments** to walk upstairs, or press **H** or tap **Home** to go straight to the film room. Pick up a Blu-ray to inspect the cover, back and discs. If the film has a clip, it keeps playing on the TV after you return the case.
 - Use **Join friends** on the live site to share the space. Local movie playback stays on the device that opened the file.
 
+## Dink Donk FC
+
+[Go straight to the pitch](https://dinkdonkcity.thenext.chatgpt.site/?soccer=1) or follow **3v3 Soccer** to the lit entrance between the tunnels at the left end of Cinema Row.
+
+Watch from the sideline or choose a role and join red or blue. **Invite** copies the shared pitch link. Up to six visitors can play together. Bots cover open positions. The score resets when the field empties. A connection failure on entry starts a separate offline practice session.
+
+| Match control | Action |
+| --- | --- |
+| WASD and Shift | Move and sprint |
+| C or Alt-drag | Aim with the camera |
+| F | Face the ball, or face upfield in possession |
+| Hold left click or J, then release | Charge and shoot |
+| Z or X while shooting | Curl left or right |
+| Right click or K | Pass |
+| Q | Chip |
+| E | Tackle, or dive as keeper in your own area |
+| R | Cut past a defender |
+| Space | Jump, then shoot near a high ball to head it |
+| Leave pitch | Return to the sideline |
+
+On touchscreens, drag the pitch to aim. Push the stick all the way to sprint. Hold **Shoot** and slide sideways for curl. The numbered players wear red or blue and a gold ring marks yours. Rebound boards keep play moving in this small-sided game.
+
 ## Dink Donk Chess Club
 
-[Walk into the club](https://donlogan.thenext.chatgpt.site/?chess=club) or take the green door just to the right of the cinema. Select a table or aim at a board and press **E**. Each of the four public tables has its own game.
+[Walk into the club](https://dinkdonkcity.thenext.chatgpt.site/?chess=club) or take the green door just to the right of the cinema. Select a table or aim at a board and press **E**. Each of the four public tables has its own game.
 
 - Pick a clock and a side, then use **Invite a friend** to copy the table link. Visitors can take an open seat or watch a game in progress. A link does not reserve a seat.
 - Tap a piece and its destination, or drag it. Legal destinations, the last move, checks, promotions and move history are shown on the board. Rematches swap sides.
@@ -43,7 +65,7 @@ python -m http.server 8000 --bind 127.0.0.1 --directory dist/client
 
 Open [the local room](http://127.0.0.1:8000/) in a WebGL-capable browser. Add `?muted=1` to start with sound muted.
 
-The static preview supports solo exploration, computer chess and puzzles. Multiplayer uses the same-origin `/api/room` and `/api/chess` endpoints in `worker/index.js`. The deployed worker in `dist/server` expects a D1 database bound as `DB` and static files bound as `ASSETS`. The schema and migrations are in `db` and `drizzle`.
+The static preview supports solo exploration, computer chess, puzzles and soccer practice. Multiplayer uses the same-origin `/api/room`, `/api/soccer` and `/api/chess` endpoints in `worker/index.js`. The deployed worker in `dist/server` expects a D1 database bound as `DB` and static files bound as `ASSETS`. The schema and migrations are in `db` and `drizzle`.
 
 ## Assets
 

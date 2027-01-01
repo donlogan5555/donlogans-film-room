@@ -1,6 +1,6 @@
-import {Chess} from './chess-rules.js?v=dbe10d7d87d8';
-import {icon,pieces,pieceSets} from './chess-pieces.js?v=dbe10d7d87d8';
-import {exercises,createPractice} from './chess-practice.js?v=dbe10d7d87d8';
+import {Chess} from './chess-rules.js?v=3e365d8bac50';
+import {icon,pieces,pieceSets} from './chess-pieces.js?v=3e365d8bac50';
+import {exercises,createPractice} from './chess-practice.js?v=3e365d8bac50';
 
 const color=c=>c==='w'?'White':'Black',other=c=>c==='w'?'b':'w';
 const esc=s=>String(s).replace(/[&<>"]/g,t=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[t]));
@@ -291,7 +291,7 @@ export function createClub({name,update}){
       computer=setTimeout(()=>move(m),260);
     };
     try{
-      worker=new Worker(new URL('./chess-bot.js?v=dbe10d7d87d8',import.meta.url),{type:'module'});
+      worker=new Worker(new URL('./chess-bot.js?v=3e365d8bac50',import.meta.url),{type:'module'});
       worker.onmessage=e=>play(e.data);
       worker.onerror=()=>play(null);
       worker.postMessage({fen,level});

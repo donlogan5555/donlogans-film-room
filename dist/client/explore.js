@@ -1,11 +1,11 @@
-import {createStride} from './stride.js?v=dbe10d7d87d8';
-import {directions} from './walkgrid.js?v=dbe10d7d87d8';
-import {createStairwell} from './stairwell.js?v=dbe10d7d87d8';
-import {createStreet} from './streetwalk.js?v=dbe10d7d87d8';
-import {doorway,passage} from './doors.js?v=dbe10d7d87d8';
-import {createProjection} from './show.js?v=dbe10d7d87d8';
-import {seatAudience} from './audience.js?v=dbe10d7d87d8';
-import {warmProjector} from './wall.js?v=dbe10d7d87d8';
+import {createStride} from './stride.js?v=3e365d8bac50';
+import {directions} from './walkgrid.js?v=3e365d8bac50';
+import {createStairwell} from './stairwell.js?v=3e365d8bac50';
+import {createStreet} from './streetwalk.js?v=3e365d8bac50';
+import {doorway,passage} from './doors.js?v=3e365d8bac50';
+import {createProjection} from './show.js?v=3e365d8bac50';
+import {seatAudience} from './audience.js?v=3e365d8bac50';
+import {warmProjector} from './wall.js?v=3e365d8bac50';
 
 const pi=Math.PI, distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const clamp=t=>Math.min(1,Math.max(0,t)),ease=t=>clamp(t)**2*(3-2*clamp(t));
@@ -18,7 +18,8 @@ export function createTrip({T,scene,eye,viewer,el,canvas,stepOutside,clear,top,f
  let zone=0,area,journey=null,transition=null,chair=null,glide=null,shown,snacks=false,show,street,lobby,aud;
  const cinemaName='Dink Donk Cinemas',homeName='DonLogan’s Film Room';
  const clubName='Dink Donk Chess Club',inScreen=()=>zone>=7&&zone<=9;
- let club,boards;
+ let club,boards,field,football,position;
+ const fieldName='Dink Donk FC';
  const snack={label:'Free popcorn + drink',snack:true};
  const screen={label:'Choose a film',screen:true};
  function decorate(a,door,title,to,exit,label,style){
@@ -53,13 +54,19 @@ export function createTrip({T,scene,eye,viewer,el,canvas,stepOutside,clear,top,f
      decorate(street,street.door,'APARTMENTS',1,1,'Enter the apartments',{street:true,trim:false});
      decorate(street,{...street.cinema,x:-3.48,z:-19.27,width:2.23,height:2.2},'CINEMA',3,0,'Enter Dink Donk Cinemas',{red:true,trim:false});
      decorate(street,street.chess,'CHESS CLUB',10,0,'Enter the chess club',{street:true,trim:false});
+     decorate(street,street.pitch,fieldName,11,0,'Enter Dink Donk FC',{street:true,trim:false});
+   }else if(id===11){
+     const [{createPitch},{createSoccer}]=await Promise.all([import('./soccer-pitch.js?v=3e365d8bac50'),import('./soccer.js?v=3e365d8bac50')]);
+     field=add(11,createPitch(T,redraw),1.55,[-12.3,-14.5,-9.5,14.5,.16]);
+     decorate(field,field.portals[0],'STREET',2,3,'Return to Cinema Row',{street:true});
+     football=createSoccer({T,scene:field.scene,updateScore:field.updateScore,eye,viewer,canvas,flash,halt,releaseLook,changed:buttons});
    }else if(id===10){
-     const [{createChessRoom},{createClub}]=await Promise.all([import('./chess-room.js?v=dbe10d7d87d8'),import('./chess.js?v=dbe10d7d87d8')]);
+     const [{createChessRoom},{createClub}]=await Promise.all([import('./chess-room.js?v=3e365d8bac50'),import('./chess.js?v=3e365d8bac50')]);
      club=add(10,createChessRoom(T,redraw,clubName),1.7,[-5,-6,5,6,.15]);
      decorate(club,club.portals[0],'STREET',2,2,'Return to Cinema Row',{street:true});
      boards=createClub({name:clubName,update:(i,fen,status)=>{club.updateTable(i,fen,status);redraw()}});
    }else if(id===3){
-     const {createLobby}=await import('./lobby.js?v=dbe10d7d87d8');
+     const {createLobby}=await import('./lobby.js?v=3e365d8bac50');
      lobby=add(3,await createLobby(T,redraw),1.06,[0,0,14,10,.125]);
      decorate(lobby,lobby.entry,'STREET',2,1,'Go outside',{trim:false,street:true});
      lobby.portals.forEach((d,i)=>decorate(lobby,d,'SCREEN 0'+(i+1),4+i,0,'Enter Screen '+(i+1),{trim:false,red:true}));
@@ -69,7 +76,7 @@ export function createTrip({T,scene,eye,viewer,el,canvas,stepOutside,clear,top,f
      decorate(a,a.door,'SCREEN 0'+(id-3),id+3,0,'Enter auditorium '+(id-3),{red:true});
    }else{
      if(!aud){
-       const {createAuditorium}=await import('./auditorium.js?v=dbe10d7d87d8');
+       const {createAuditorium}=await import('./auditorium.js?v=3e365d8bac50');
        const data=await createAuditorium(T);
        aud=add(7,data,1.78,[-10,-2,11,20,.115]);
        if(typeof HTMLCanvasElement!=='undefined'){
@@ -97,7 +104,15 @@ export function createTrip({T,scene,eye,viewer,el,canvas,stepOutside,clear,top,f
    if(zone===1){
      go('Street ↓',1,true);go('Film room ↑',0);
    }else if(zone===2){
-     go('Walk to cinema',1,true);go('Chess club',2);go('Apartments',0);
+     go('Walk to cinema',1,true);go('Chess club',2);go('3v3 Soccer',3);go('Apartments',0);
+   }else if(zone===11){
+     if(football.playing)return;
+     menu('Join red',()=>football.join('red',position),true);
+     menu('Join blue',()=>football.join('blue',position));
+     menu(position==='keeper'?'Role · Keeper':position==='outfield'?'Role · Outfield':'Role · Any',()=>{
+       position=position==='keeper'?'outfield':position==='outfield'?undefined:'keeper';buttons();
+     });
+     menu('Invite',football.invite);go('Street',0);
    }else if(zone===10){
      club.tables.forEach((t,i)=>menu('Table '+(i+1),()=>use(tableAction(i)),i===0));
      go('Street',0);
@@ -127,8 +142,9 @@ export function createTrip({T,scene,eye,viewer,el,canvas,stepOutside,clear,top,f
    if(zone){body.dataset.away=String(zone);el('tips').hidden=true}
    else delete body.dataset.away;
    boards?.active(zone===10);
-   heading.textContent=zone===10?clubName:[homeName,'The stairwell','Cinema Row',cinemaName][zone]||'Screen 0'+(zone>6?zone-6:zone-3);
-   eye.far=zone===2?180:far;eye.updateProjectionMatrix();
+   football?.active(zone===11);
+   heading.textContent=zone===11?fieldName:zone===10?clubName:[homeName,'The stairwell','Cinema Row',cinemaName][zone]||'Screen 0'+(zone>6?zone-6:zone-3);
+   eye.far=zone===2||zone===11?180:far;eye.updateProjectionMatrix();
    stepOutside.setActive?.(zone===0||zone===2);
    if(street){
      street.group.visible=zone===2;
@@ -154,7 +170,7 @@ export function createTrip({T,scene,eye,viewer,el,canvas,stepOutside,clear,top,f
    const entry=area.doors[d.exit],q=offset(entry,zone===3?1.05:1.36);
    tr.entry=entry;tr.dest=q;entry.open(1);
    p.x=q.x;p.z=q.z;ground();tr.to=p.clone();
-   const pitch=zone===10?-.10:[-.08,d.exit?.13:-.34,.005,-.10][zone]??(zone>6?-.035:-.095);
+   const pitch=zone===11?.075:zone===10?-.10:[-.08,d.exit?.13:-.34,.005,-.10][zone]??(zone>6?-.035:-.095);
    let yaw=entry.yaw+pi;
    if(inScreen()){
      yaw=-.27;aud.doors[0].to=zone-3;aud.setRoom(zone-6);show.enter(zone-6);
@@ -275,7 +291,7 @@ export function createTrip({T,scene,eye,viewer,el,canvas,stepOutside,clear,top,f
    return zone===3&&p.x>5.3&&p.x<11.9&&p.z>=4&&p.z<=6.12;
  }
  function use(action){
-   if(transition||!action)return;
+   if(transition||football?.playing||football?.joining||!action)return;
    if(action.door){
      if(zone===0)prepare();
      preload(action.to);
@@ -324,7 +340,19 @@ export function createTrip({T,scene,eye,viewer,el,canvas,stepOutside,clear,top,f
      const link=new URL(location.href);link.searchParams.delete('chess');history.replaceState(history.state,'',link);
    }catch(e){console.warn(e);flash('Could not open the board. Try the club on Cinema Row.')}
  }
+ async function soccerInvite(){
+   try{
+     await load(11);
+     if(zone||journey||transition)return;
+     prepare();zone=11;area=field;area.stride.reset();
+     const q=offset(field.doors[0],1.36);
+     p.x=q.x;p.z=q.z;ground();look(-pi/2,.075);
+     eye.rotation.set(viewer.pitch,viewer.yaw,0,'YXZ');status();
+     const link=new URL(location.href);link.searchParams.delete('soccer');history.replaceState(history.state,'',link);
+   }catch(e){console.warn(e);flash('Could not open the pitch. Try the entrance on Cinema Row.');await startStreet()}
+ }
  function near(){
+   if(football?.playing)return;
    if(transition||journey||chair)return;
    if(atCounter())return snack;
    if(zone===10){
@@ -336,8 +364,10 @@ export function createTrip({T,scene,eye,viewer,el,canvas,stepOutside,clear,top,f
  }
  const v=new T.Vector3(),bounds=new T.Box3();
  function target(ray){
+   if(football?.playing)return;
    if(transition||journey)return;
    for(const d of area.doors){
+     if(zone===2&&d.to===11&&p.x>-11.95&&p.z+(d.z-p.z)*(p.x+11.95)/(p.x-d.x)>-9.4)continue;
      if(zone===1&&p.x*d.x<0&&p.z<3.1)continue;
      if(zone===3&&d.to>=4&&p.z>=4&&p.x>5.35)continue;
      if(ray.intersectObject(d.target,false).length)return d;
@@ -374,6 +404,7 @@ export function createTrip({T,scene,eye,viewer,el,canvas,stepOutside,clear,top,f
    if(action)use(action);else if(inScreen())seat();
  }
  function click(ray){
+   if(football?.playing||football?.joining)return;
    if(transition)return;
    if(journey)cancel();
    if(ray.ray.direction.y>-.03)return;
@@ -388,6 +419,7 @@ export function createTrip({T,scene,eye,viewer,el,canvas,stepOutside,clear,top,f
    }
  }
  function walk(dt,f,r,sprint,pace){
+   if(football?.playing){football.move(f,r,sprint);return}
    if(transition){animateDoor(dt);return}
    if((f||r)&&(chair||journey))cancel();
    if(chair){
@@ -448,6 +480,7 @@ export function createTrip({T,scene,eye,viewer,el,canvas,stepOutside,clear,top,f
      redraw();
    }
    if(zone===10)club.step();
+   if(zone===11){football.step(dt);field.step(dt,eye);redraw()}
    area.fadeCrowd?.(eye);
    if(inScreen()){
      show.step(dt);
@@ -455,9 +488,9 @@ export function createTrip({T,scene,eye,viewer,el,canvas,stepOutside,clear,top,f
    }
  }
  buttons();
- return {startStreet,invite,use,activate,target,near,home,cancel,step,walk,click,seat,playback,program,prompt:a=>shown=a,
-   locationInfo:()=>({zone,scene:area.scene,height:area.height,eyeHeight:area.eyeHeight,seats:area.seats,top:typeof area.top==='function'?area.top:undefined}),
-   get canJump(){return !transition&&!chair&&!journey},
+ return {startStreet,invite,soccerInvite,get playingSoccer(){return !!football?.playing},use,activate,target,near,home,cancel,step,walk,click,seat,playback,program,prompt:a=>shown=a,
+   locationInfo:()=>({zone:football?.playing?12:zone,scene:area.scene,height:area.height,eyeHeight:area.eyeHeight,seats:area.seats,top:typeof area.top==='function'?area.top:undefined}),
+   get canJump(){return !football?.playing&&!transition&&!chair&&!journey},
    get zone(){return zone},get away(){return zone!==0},get moving(){return !!(transition||journey)},
    get scene(){return area.scene},get doors(){return area.doors}};
 }

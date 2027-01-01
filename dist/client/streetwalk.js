@@ -79,6 +79,7 @@ export function createStreet(T,city){
   const door={x:0,y:pavement,z:-1.20,yaw:Math.PI};
   const cinema={x:-3.74,y:lobby,z:-19.01,yaw:-Math.PI/4};
   const chess={x:7.275,y:far,z:-19.48,yaw:0,width:1.42,height:2.26};
+  const pitch={x:-17.72,y:pavement,z:-11.65,yaw:Math.PI/2,width:1.36,height:2.25};
   let seed=123;
   const random=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296);
   const pick=a=>a[Math.floor(random()*a.length)];
@@ -90,6 +91,11 @@ export function createStreet(T,city){
   function height(x,z){
     const d=-z;
     if(d<9)return mix(pavement,road,smooth((d-7.84)/.56));
+    // The two lanes split around a kerbed walk to the football club.
+    if(x< -11.5&&Math.abs(z-pitch.z)<1.14){
+      const curb=Math.min(-11.5-x,1.14-Math.abs(z-pitch.z));
+      return mix(road,pavement,smooth(curb/.46));
+    }
     const lane=road+.374*smooth((d-14.78)/2.17);
     const width=1.64+.48*(1-Math.sqrt(Math.max(0,Math.min(1,(d-14.85)/.75))))**2;
     const curb=smooth((Math.abs(x+d-12.16)-width+.25)/.5);
@@ -106,7 +112,9 @@ export function createStreet(T,city){
   const furniture=[
     [-26,-.86,-1.63,6],[.86,26,-1.63,6],[-.86,.86,-1.20,6],
     [-26,-11.13,-9.42,2],[10.68,26,-9.42,2],
-    [-26,-19.74,-25,-9.42],[15.12,26,-25,-9.42],
+    [-26,-19.46,-25,-9.42],[15.12,26,-25,-9.42],
+    [-20,-16.68,-14.62,pitch.z-.83],[-20,-16.68,pitch.z+.83,-9.3],
+    [-20,pitch.x+.31,pitch.z-.83,pitch.z+.83],
     [-26,-15.72,-25,-16.06],[10.13,26,-25,-15.29],
     [4.93,9.65,-25,-18.91],[-15.1,-11.68,-18.5,-17.06],
     [-20,16,-33,-22.92],[-12.05,-9.04,-25,-22.51],
@@ -368,12 +376,13 @@ export function createStreet(T,city){
   }
   floor(0,7,96,14,-12.25,0x1d1627);
   // Complete the formerly unseen rear elevations of the two corner stores.
-  for(const [a,b,z,h] of [[-17.95,-11.95,-9.5,-.25],[11.35,17.35,-9.5,-5.8],
+  for(const [a,b,z,h] of [[-17.95,-11.95,-9.3,-.25],[11.35,17.35,-9.5,-5.8],
     [-25.26,-19.46,-15.7,3.2],[15.41,21.21,-15.7,1.1],
     [-21,-15,-4.55,5.6],[15,21,-4.55,6.2]]){
     dwellings(a,z,b,z,-12.25,Math.round((h+12.25)/2),5,(h+12.25)/Math.round((h+12.25)/2),0xbec3ed);
-    box((a+b)/2,-9.16,z-.09,b-a+.08,.23,.2,0x41344f,ink,brass);
-    box((a+b)/2,-9.12,z-.20,b-a,.052,.042,a<0?0xf77998:0x78d9ef);
+    const start=a===-17.95?-16.61:a;
+    box((start+b)/2,-9.16,z-.09,b-start+.08,.23,.2,0x41344f,ink,brass);
+    box((start+b)/2,-9.12,z-.20,b-start,.052,.042,a<0?0xf77998:0x78d9ef);
   }
   for(const s of [-1,1]){
     const x=s*11.86;
@@ -593,18 +602,165 @@ export function createStreet(T,city){
   facing(13.14,8.60,13.14,4.95,3.51,3.56,cream);
   facing(13.155,9.80,13.155,4.2,2.28,3.95,0x639ead,glow,bloom);
 
-  // Fit out the spaces where the original district ended along each road.
-  // Lamps under the railway and dark recessed walls hide the far car spawns.
-  for(const s of [-1,1]){
-    const edge=s>0?15.36:-19.40;
+  // West end. The traffic underpass splits into two one-way bores with a
+  // pedestrian entrance between them. Facing down the road, left is +Z.
+  const football=batch();
+  {
+    const {x,z,y}=pitch,navy=0x0b1e2c,green=0x125049,steel=0x437777;
+    const mint=0x75ffdc,ice=0xddfffb,honey=0xffcb6a;
+    function panel(u,v,h,w,d,tex,col=0xffffff){
+      wall(u,v+w/2,u,v-w/2,road+h,d,col,tex,football);
+    }
+    function flare(u,v,h,w,d,col){
+      wall(u,v+w/2,u,v-w/2,road+h-d/2,d,col,glow,bloom);
+    }
+    // Recede into black behind several progressively dimmer arches. The
+    // lights, kerbs and steel ribs are outside the cars' wheel and mirror paths.
+    // Set the entrance lintel back from the arches so a jump beneath
+    // the marquee clears the lamps, even at the end of the handrails.
+    box(-18.1,road+2.77,z,2.64,.065,1.76,navy,iron);
+    box(-18.6,road,z,1.74,2.81,1.71,ink,green);
+    for(const s of [-1,1]){
+      const lane=z+s*1.65,edge=z+s*2.74;
+      box(-18.1,road+2.41,z+s*1.89,2.64,.43,2.14,navy,iron);
+      box(-17.15,road+2.728,z+s*.645,.52,.04,.05,ice,mint);
+      wall(-19.38,lane+1,-19.38,lane-1,road-.018,2.46,0x0d0c1a,white,solid,0x050714);
+      box(-18.09,road,s>0?-9.136:edge,2.62,2.53,s>0?.36:.44,ink,iron,steel);
+      box(-18.09,road,z+s*.867,2.62,2.46,.08,navy,green);
+      for(let j=0;j<4;j++){
+        const a=-16.86-j*.783,rib=[steel,0x2c3950,0x202239,0x141123][j];
+        const lamp=[0xffe1b4,0xe59462,0x935342,0x532c34][j];
+        const point=(t,d=0)=>[a,road+1.62+(.68+d)*Math.sin(t),lane+(.74+d)*Math.cos(t)];
+        for(let i=0;i<12;i++){
+          const t=i*Math.PI/12,b=(i+1)*Math.PI/12;
+          quad(point(t),point(b),point(b,.16),point(t,.16),rib);
+          const l=point(t),r=point(b);
+          quad(l,r,[a-.18,r[1],r[2]],[a-.18,l[1],l[2]],j?navy:green);
+        }
+        for(const sign of [-1,1]){
+          box(a,road,lane+sign*.79,.18,1.63,.102,iron,rib);
+          box(a+.103,road+.34,lane+sign*.784,.037,.25,.082,lamp);
+        }
+        box(a,road+2.24,lane,.27,.068,.39,lamp,lamp);
+        flare(a+.15,lane,2.27,1.68,1.81,lamp);
+        pool(a+.23,lane,1.51,1.65,road+.015,j?0x853f27:0xf98c4b);
+      }
+      if(s<0){
+        box(-16.89,road,z-2.76,.39,2.69,.36,navy,green,gold);
+        for(const h of [.13,.44,2.23])box(-16.89,road+h,z-2.76,.43,.065,.403,brass,gold,honey);
+        box(-16.68,road+.63,z-2.76,.031,1.36,.088,mint);
+        flare(-16.63,z-2.76,1.29,1.32,3.1,0x3cc6a3);
+      }
+      // Set the glow of the gate lights into the wet asphalt.
+      pool(-16.38,lane,3.91,2.97,road+.023,0x299475);
+      pool(-15.92,z+s*2.47,3.3,.45,road+.025,0x8fe5c3);
+    }
+
+    // The approach is a raised island with an open end for crossing
+    // from either pavement. The guide rails protect the final steps.
+    box(-14.77,road,z,6.08,y-road,1.8,iron,navy,0x304750);
+    for(let j=0;j<6;j++)floor(-12.24-j*1.005,z,.995,1.74,y+.002,0xe1efed,stone);
+    for(const s of [-1,1]){
+      const edge=z+s*.801;
+      floor(-14.65,edge,5.74,.035,y+.006,honey);
+      for(let j=0;j<11;j++)wall(-11.76-j*.53,z+s*.903,-12.18-j*.53,z+s*.903,
+        road+.037,.065,j%2?0xeda858:0x826755);
+      furniture.push([-17.48,-13.49,edge-.067,edge+.067]);
+      for(let j=0;j<5;j++){
+        const u=-13.57-j*.964;
+        box(u,y,edge,.097,.68,.085,green,steel,gold);
+        box(u,y+.084,edge,.13,.042,.131,brass,gold);
+        box(u,y+.55,edge,.116,.096,.115,ice,mint);
+        flare(u+.061,edge,.73,.69,1.06,0x39ccac);
+        pool(u,edge,1.14,.95,y+.011,0x37bc98);
+      }
+      for(const h of [.277,.669])box(-15.47,y+h,edge,3.93,.041,.058,h>.3?gold:steel,brass,honey);
+      // Lit reveal and the tiny gold corner strips on the door posts.
+      box(x+.073,y,z+s*.811,.193,2.34,.054,gold,mint);
+      flare(x+.19,z+s*.8,1.33,1.17,3.42,0x28a89c);
+      for(let j=0;j<3;j++){
+        const u=-12.59+j*.327;
+        quad([u,y+.008,z],[u+.164,y+.008,z+s*.29],[u+.254,y+.008,z+s*.29],[u+.09,y+.008,z],mint);
+      }
+    }
+    const turf=[6,1176,748,2040];
+    quad([x+1.16,y+.009,z+.67],[x+1.16,y+.009,z-.67],[x,y+.009,z-.67],[x,y+.009,z+.67],0xfff4cd,turf,football);
+    pool(x+.75,z,2.81,2.17,y+.017,0x81bb77);
+    panel(-17.43,z,2.40,1.64,.41,[6,749,744,1140]);
+    for(const s of [-1,1]){
+      box(-16.76,road+2.44,z+s*1.97,.21,.425,2.25,iron,green);
+      for(let i=0;i<3;i++)box(-16.65,road+2.56,z+s*(1.29+i*.38),.027,.071,.25,honey);
+    }
+    // A miniature floodlit end of the pitch. Rake the turf upwards behind
+    // the marquee like a shop display so the white lines read from the road.
+    const deck=road+3.89,back=deck+1.08;
+    box(-18.13,road+2.83,z,2.54,1.06,6.18,navy,iron,green);
+    panel(-16.59,z-.39,2.85,5.24,1.035,[6,12,2042,708]);
+    for(const h of [2.803,3.883]){
+      box(-16.7,road+h,z,.37,.063,6.22,green,brass,gold);
+      box(-16.502,road+h+.012,z,.029,.031,6.16,mint);
+    }
+    flare(-16.46,z,3.4,8.2,2.08,0x2b8c7f);
+    quad([-16.83,deck,z+3.06],[-16.83,deck,z-3.06],[-19.31,back,z-3.06],[-19.31,back,z+3.06],0xffffff,turf,football);
+    panel(-19.33,z,3.77,6.13,3.25,[1238,749,2040,2026],0x929fb4);
+    for(const s of [-1,1]){
+      const v=z+s*3;
+      wall(-19.36,v,-16.83,v,deck,2.59,green,white,solid,navy);
+      box(-16.9,deck,v,.21,2.67,.166,steel,green,gold);
+      box(-16.782,deck,v,.028,2.58,.051,s>0?0xff4354:0x399bff);
+      const a=z+s*1.87;
+      panel(-17.28,a,4.37,.81,1.31,[770,754,1214,1800]);
+      for(const h of [4.31,5.72])box(-17.29,road+h,a,.07,.045,.86,brass,gold,honey);
+      for(const u of [-17.24,-18.36,-19.09])box(u,deck+2.53,a,.077,.077,1.22,steel,mint,honey);
+      // Goal posts and a taut depth of net behind the crossbar.
+      box(-18.15,back-.52,z+s*1.34,.088,1.52,.068,ice);
+      for(let n=0;n<7;n++)wall(-18.18,z+s*1.34,-18.68,z+s*1.34,back-.26+n*.18,.015,0x91c9bd);
+      // Separate floodlight banks high above the scarlet and blue wings.
+      box(-17.26,deck+2.62,a,.107,1.1,.089,steel,iron);
+      box(-17.21,deck+3.06,a,.155,.65,1.29,ink,steel,gold);
+      for(let i=-2;i<=2;i++)for(let j=0;j<2;j++){
+        box(-17.109,deck+3.125+j*.28,a+i*.244,.084,.204,.19,0xc4e5f5,0xffffff);
+      }
+      flare(-17.01,a,7.27,4.8,3.75,0x9be6fa);
+      flare(-17,a,7.27,2.39,1.45,0x9be6fa);
+      flare(-17.15,a,4.21,2.07,3.34,s>0?0xff3637:0x2998ff);
+    }
+    for(let i=-9;i<=9;i++)wall(-18.7,z+i*.14,-18.7,z+i*.14+.015,back-.27,1.29,0x98bdbc);
+    for(let j=0;j<8;j++)wall(-18.7,z-1.34,-18.7,z+1.34,back-.25+j*.18,.014,0x96c1bc);
+    box(-18.15,back+.98,z,.091,.082,2.76,ice);
+    // Trim each corner off an icosahedron for the football's dark
+    // pentagons and pale hexagons, lit from the two banks above.
+    const shell=new T.IcosahedronGeometry(.395),points=shell.attributes.position;
+    const centre=new T.Vector3(-17.25,deck+.64,z-.45);
+    for(let i=0;i<points.count;i+=3){
+      const face=[0,1,2].map(n=>new T.Vector3().fromBufferAttribute(points,i+n));
+      const tint=face.reduce((v,p)=>v.add(p),new T.Vector3()).normalize();
+      const whitePanel=new T.Color(0xfffff6).multiplyScalar(.71+.35*tint.y+.08*tint.x);
+      const hub=centre.clone().addScaledVector(tint,.314).toArray();
+      const at=(a,b,t)=>face[a].clone().lerp(face[b],t).add(centre).toArray();
+      for(let j=0;j<3;j++){
+        const k=(j+1)%3,h=(j+2)%3;
+        const a=at(j,k,1/3),b=at(j,h,1/3),tip=centre.clone().addScaledVector(face[j],.865).toArray();
+        quad(tip,a,b,tip,0x0b1631);
+        quad(a,at(k,j,1/3),hub,b,whitePanel);
+      }
+    }
+    shell.dispose();
+    box(-18.16,deck+2.61,z,2.68,.142,6.23,green,iron,steel);
+    box(-16.796,deck+2.61,z,.066,.052,6.17,honey);
+    for(let j=-6;j<=6;j++)box(-16.85,deck+2.53,z+j*.445,.063,.081,.123,ice,mint);
+  }
+  // Lamps under the eastern railway hide the far end of the road.
+  {
+    const edge=15.36;
     const z=-11.65;
     wall(edge,-8.32,edge,-14.82,road-.05,4.04,0x100f21,white,solid,0x211a33);
-    box(edge-s*1.06,road+3.44,z,2.35,.98,7.6,0x2e2341,0x31314a,0x4b4762);
+    box(edge-1.06,road+3.44,z,2.35,.98,7.6,0x2e2341,0x31314a,0x4b4762);
     for(let j=0;j<3;j++){
-      const x=edge-s*(.12+j*.91);
+      const x=edge-(.12+j*.91);
       box(x,road+3.20,z,.16,.29,7.57,0x221d30,0x16182c);
       for(const v of [-14.58,-8.39]){
-        if(s===1&&j>0&&v===-14.58)continue;
+        if(j>0&&v===-14.58)continue;
         box(x,road,v,.25,3.36,.31,0x272237,0x302a42);
         box(x,road+.18,v,.36,.39,.43,iron,brass);
         box(x,road+2.31,v,.27,.49,.33,0xfec590,0xffedbf);
@@ -614,17 +770,17 @@ export function createStreet(T,city){
       }
       for(const v of [-10.15,-13.16]){
         box(x,road+3.122,v,.51,.058,1.15,cream,0xffe1a0,pearl);
-        wall(x-s*.29,v-.94,x-s*.29,v+.94,road+2.36,1.49,0xffb276,glow,bloom);
+        wall(x-.29,v-.94,x-.29,v+.94,road+2.36,1.49,0xffb276,glow,bloom);
         pool(x,v,2.6,1.54,road+.012,0xeb884b);
       }
     }
-    for(const h of [3.6,4.22,4.43])box(edge-s*1.16,road+h,z,2.42,.072,7.81,brass,0x82565b,gold);
+    for(const h of [3.6,4.22,4.43])box(edge-1.16,road+h,z,2.42,.072,7.81,brass,0x82565b,gold);
     for(let i=0;i<=16;i++){
       const v=-15.36+i*.469;
-      box(edge-s*2.32,road+3.66,v,.15,.55,.064,ink,iron);
+      box(edge-2.32,road+3.66,v,.15,.55,.064,ink,iron);
     }
-    wall(edge-s*2.43,-10.30,edge-s*2.43,-13.13,road+3.66,.53,0x342136);
-    for(const v of [-10.31,-13.12])box(edge-s*2.45,road+3.70,v,.071,.44,.053,coral,cream);
+    wall(edge-2.43,-10.30,edge-2.43,-13.13,road+3.66,.53,0x342136);
+    for(const v of [-10.31,-13.12])box(edge-2.45,road+3.70,v,.071,.44,.053,coral,cream);
   }
   // Durable curb face under the new paving. The warm trim follows the
   // existing crossings, stopping short of the two side-street shops.
@@ -661,7 +817,75 @@ export function createStreet(T,city){
   }
   finish(solid,map,'Plaza, apartment entrance and cinema canopy');
   finish(flats,district,'Apartments above the street');
+  finish(football,footballSigns(T),'Dink Donk FC');
   finish(bloom,map,'Light on the wet plaza',true);
-  return {group,door,cinema,chess,clear,height,top,rounds,fadeCrowd:crowdFade(T,city,city),
+  return {group,door,cinema,chess,pitch,clear,height,top,rounds,fadeCrowd:crowdFade(T,city,city),
     furniture:furniture.concat(benches.map(bench=>bench.bounds))};
+}
+
+// One small print sheet for the enamel, club crest, pitch and distant stand.
+function footballSigns(T){
+  const sheet=document.createElement('canvas');
+  sheet.width=1024;sheet.height=512;
+  const c=sheet.getContext('2d'),mint='#80ffe0',amber='#ffcf74',navy='#0a2530';
+  const rect=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
+  function type(str,x,y,size,width,col){
+    c.font='italic 900 '+size+'px Arial, sans-serif';c.textAlign='center';c.textBaseline='middle';
+    c.fillStyle=col;c.fillText(str,x,y,width);
+  }
+  function path(points,fill){
+    c.beginPath();for(const [x,y] of points)c.lineTo(x,y);
+    c.closePath();c.fillStyle=fill;c.fill();
+  }
+  function shield(x,y,k){
+    c.save();c.translate(x,y);c.scale(k,k);
+    for(const [r,col] of [[1,amber],[.92,navy],[.87,mint],[.83,'#11635e']]){
+      c.save();c.scale(r,r);
+      path([[-54,-51],[0,-62],[54,-51],[51,23],[34,45],[0,68],[-34,45],[-51,23]],col);
+      c.restore();
+    }
+    for(const s of [-1,1])rect(s*25-3,-40,6,64,navy);
+    c.fillStyle='#fffadd';c.beginPath();c.arc(0,-6,38,0,Math.PI*2);c.fill();
+    path([[0,-23],[16,-11],[10,8],[-10,8],[-16,-11]],navy);
+    for(let n=0;n<5;n++){
+      path([[-1,-21],[1,-21],[1,-35],[-1,-35]],navy);
+      path([[0,-31],[-12,-41],[0,-44],[12,-41]],navy);
+      c.translate(0,-6);c.rotate(Math.PI*.4);c.translate(0,6);
+    }
+    path([[0,50],[-16,38],[16,38]],amber);c.restore();
+  }
+  rect(0,0,1024,512,navy);
+  const enamel=c.createLinearGradient(0,0,0,180);
+  enamel.addColorStop(0,'#062438');enamel.addColorStop(.6,'#116057');enamel.addColorStop(1,navy);
+  rect(0,0,1024,180,enamel);
+  for(let i=0;i<26;i++)rect(6+40*i,0,14,180,'#010f1d36');
+  for(const y of [13,164])rect(15,y,994,3,amber);
+  shield(930,86,1.04);
+  c.shadowBlur=14;c.shadowColor=mint;
+  type('DINK DONK FC',433,94,123,788,'#e6fff7');
+  c.shadowBlur=0;
+  rect(0,186,374,102,'#091f2b');type('3 v 3',187,241,84,227,amber);
+  for(const s of [-1,1])for(let j=0;j<3;j++)rect(187+s*121,218+j*15,s*(44-j*9),6,mint);
+  rect(379,185,233,269,'#131c30');
+  for(let j=0;j<10;j++)rect(389+j*22,185,12,269,'#234253');
+  shield(496,312,1.78);
+  for(let j=0;j<10;j++)rect(j*38,292,38,220,j%2?'#238f59':'#35ad62');
+  let seed=1517;
+  const noise=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296);
+  for(let j=0;j<7400;j++)rect(noise()*372,292+noise()*220,1,3,noise()<.5?'#10352555':'#aaff993a');
+  c.strokeStyle='#e6ffda';c.lineWidth=4;
+  c.strokeRect(10,308,358,220);c.strokeRect(62,308,254,118);c.strokeRect(128,308,122,49);
+  c.beginPath();c.arc(189,395,51,.66,Math.PI-.66);c.stroke();
+  rect(186,392,6,6,'#eeffdd');
+  for(let j=0;j<11;j++){
+    const y=202+j*24;
+    rect(616,y,408,3,'#345496');
+    for(let i=0;i<47;i++){
+      const x=616+9*i+noise()*4;
+      rect(x,y+5,5,5,noise()>.6?'#ffe8c3':'#7590b6');
+      rect(x-1,y+11,7,10,noise()>.42?(i>22?'#1771d8':'#c73047'):'#667487');
+    }
+  }
+  const map=new T.CanvasTexture(sheet);map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;
+  return map;
 }

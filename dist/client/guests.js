@@ -1,5 +1,5 @@
 import {mergeGeometries} from './vendor/BufferGeometryUtils.js';
-import {jumpPeak,jumpSeconds,cushion} from './jump.js?v=dbe10d7d87d8';
+import {jumpPeak,jumpSeconds,cushion} from './jump.js?v=3e365d8bac50';
 import {seats} from './disc.js';
 
 // One private session per page. Only the separate, short colour badge is displayed.

@@ -1,5 +1,5 @@
-import {sculptCast} from './sculpt.js?v=dbe10d7d87d8';
-import {makeTreats} from './treats.js?v=dbe10d7d87d8';
+import {sculptCast} from './sculpt.js?v=3e365d8bac50';
+import {makeTreats} from './treats.js?v=3e365d8bac50';
 
 const names=['ComfyCat','ComfyDog','ComfyFerret','pepeSmug','YeeSmug','nathanPEPE',
  'OhNo','ComfyBuddy','KEK','YEE','nathanYee','FeelsBirthdayMan','pepoComfy'];

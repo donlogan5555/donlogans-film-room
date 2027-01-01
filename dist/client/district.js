@@ -377,7 +377,8 @@ export function addDistrict(T,scene){
     const left=sign<0;
     block(left?-25.26:15.41,-10.3,5.8,5.4,left?3.2:1.1);
     const x=left?-11.95:11.35;
-    block(left?x-6:x,-4.8,6,4.7,left?-.25:-5.8);
+    // Keep the west end clear of the outside wheels in the nearer tunnel.
+    block(left?x-6:x,-4.8,6,left?4.5:4.7,left?-.25:-5.8);
     block(left?-21:15,-.15,6,4.4,left?5.6:6.2);
     const edge=x-sign*1.65;
     floor(edge,-.1,sign*15,-8.1,ground+.16,0xbcbac0,[5,772,433,940]);
