@@ -1,17 +1,17 @@
-import {createHops} from './jump.js?v=03340582a8a3';
-import {initCinema} from './cinema.js?v=03340582a8a3';
+import {createHops} from './jump.js?v=dbe10d7d87d8';
+import {initCinema} from './cinema.js?v=dbe10d7d87d8';
 import {films as programmes} from './disc-scenes.js';
-import {initLights} from './lights.js?v=03340582a8a3';
-import {initOutside} from './outside.js?v=03340582a8a3';
-import {fitOpening} from './portal.js?v=03340582a8a3';
-import {createStride} from './stride.js?v=03340582a8a3';
+import {initLights} from './lights.js?v=dbe10d7d87d8';
+import {initOutside} from './outside.js?v=dbe10d7d87d8';
+import {fitOpening} from './portal.js?v=dbe10d7d87d8';
+import {createStride} from './stride.js?v=dbe10d7d87d8';
 import {initReader} from './reader.js';
 import {initDisc,discView,seats} from './disc.js';
-import {initGuests} from './guests.js?v=03340582a8a3';
+import {initGuests} from './guests.js?v=dbe10d7d87d8';
 import {createEditor} from './arrange.js';
 import {mountShelves} from './shelves.js';
-import {mountSign} from './collection-sign.js?v=03340582a8a3';
-import {createTrip} from './explore.js?v=03340582a8a3';
+import {mountSign} from './collection-sign.js?v=dbe10d7d87d8';
+import {createTrip} from './explore.js?v=dbe10d7d87d8';
 let trip,discPlayer,cinema,stepGuests,stepLights,stepOutside;
 import * as T from './vendor/three.module.min.js';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
@@ -535,7 +535,6 @@ async function start(){
   el('loadingText').textContent='Opening Cinema Row…';
   const chess=new URLSearchParams(location.search).get('chess');
   if(chess==='club'||/^[1-4]$/.test(chess))trip.invite(chess==='club'?0:Number(chess));
-  else if(new URLSearchParams(location.search).get('soccer')==='1')await trip.soccerInvite();
   else if(location.hash==='#bar')faceBar();
   else if(location.hash!=='#tv')await trip.startStreet();
   stepGuests=initGuests({...shared,jumpSeq:()=>hops.count,locationInfo:()=>trip.locationInfo(),
@@ -1399,10 +1398,6 @@ function bind(){
     if(inCinema()||help.open||e.metaKey||e.ctrlKey||e.altKey||mode==='loading')return;
     if(mode==='disc'){if(e.key==='Escape')finishDisc(true);return}
     if(!settings.open&&(document.querySelector('dialog[open]')||e.target?.closest?.('input,textarea,select,[contenteditable=true]')))return;
-    if(trip?.playingSoccer){
-      if(!e.repeat&&e.code==='KeyH'){resetViewer();return}
-      return;
-    }
     if(e.code==='KeyZ'&&mode!=='library'&&mode!=='drop'&&!e.repeat){showSettings();return}
     if(settings.open)return;
     if(e.key==='Escape'){

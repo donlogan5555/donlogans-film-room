@@ -1,4 +1,4 @@
-import {createPortal} from './portal.js?v=03340582a8a3';
+import {createPortal} from './portal.js?v=dbe10d7d87d8';
 
 // One city clock drives both the apartment window and the walkable street.
 export function initOutside({T,scene,eye,renderer,redraw}){

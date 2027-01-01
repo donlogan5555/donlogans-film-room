@@ -21,9 +21,3 @@ export const chessPlayers=sqliteTable('chess_players',{
   draws:integer('draws').notNull(),
   losses:integer('losses').notNull()
 }, t=>[index('chess_standings').on(t.rating,t.wins,t.name)]);
-
-export const soccerPitch=sqliteTable('soccer_pitch',{
-  id:integer('id').primaryKey(),
-  version:integer('version').notNull(),
-  state:text('state').notNull()
-});

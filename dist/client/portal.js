@@ -1,6 +1,6 @@
 import {addHoppers} from './hoppers.js';
-import {addDistrict} from './district.js?v=03340582a8a3';
-import {boulevard} from './boulevard.js?v=03340582a8a3';
+import {addDistrict} from './district.js?v=dbe10d7d87d8';
+import {boulevard} from './boulevard.js?v=dbe10d7d87d8';
 import {addTraffic} from './night-traffic.js';
 import {addPedestrians} from './pedestrians.js';
 

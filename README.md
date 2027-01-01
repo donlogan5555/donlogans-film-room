@@ -14,7 +14,6 @@ Most of the game runs in your browser. The links below open the JavaScript files
 | City | [Walking between locations](dist/client/explore.js) |
 | Cinema | [Screening rooms and seating](dist/client/auditorium.js) |
 | Chess club | [Boards and player controls](dist/client/chess.js) |
-| Dink Donk FC | [Controls](dist/client/soccer-controls.js) and [ball physics](dist/client/soccer-engine.js) |
 | Multiplayer | [Server for shared rooms and matches](worker/index.js) |
 
 ## Take a tour
@@ -22,35 +21,6 @@ Most of the game runs in your browser. The links below open the JavaScript files
 - Start on the sidewalk outside the apartments, facing the cinema and chess club. Select **Walk to cinema** to cross the street, pick up free popcorn and a drink, and choose a screen.
 - Choose **Apartments** to walk upstairs, or press **H** or tap **Home** to go straight to the film room. Pick up a Blu-ray to inspect the cover, back and discs. If the film has a clip, it keeps playing on the TV after you return the case.
 - Use **Join friends** on the live site to share the space. Local movie playback stays on the device that opened the file.
-
-## Dink Donk FC
-
-[Go straight to the pitch](https://dinkdonkcity.thenext.chatgpt.site/?soccer=1) or follow **3v3 Soccer** to the lit entrance between the tunnels at the left end of Cinema Row.
-
-Watch from the sideline or choose a role and join red or blue. **Invite** copies the shared pitch link. Up to six visitors can play together. Bots cover open positions. The score resets when the field empties. A connection failure on entry starts a separate offline practice session.
-
-Select **Controls** on the sideline or during play. **Esc** opens the same menu during a match. Rebind a key, mouse button or controller button by selecting its cell, then pressing the new input. Changes are saved in this browser. **Classic** restores the earlier Dink Donk FC keyboard and mouse layout.
-
-| Standard match controls | Action |
-| --- | --- |
-| WASD, Shift, Space | Move, sprint or rush past the ball |
-| C, V/B, Y | Toggle mouse look, turn left/right or face the ball |
-| Hold left click or J, then release | Pass or shoot. Aim low to roll the ball, high to lift it |
-| Hold Alt while charging | Freeze the camera and move the mouse to set curl and height |
-| Z / X | Bend left or right. Half power gives the strongest spin |
-| Right click | Touch in the direction of movement. Hold Shift for a longer touch. During a charge, cancel the kick |
-| Middle click or K, L, T | Assisted pass, manual ground pass or chip |
-| E | Call for a pass or celebrate a goal |
-| Ctrl, Ctrl + F | Jockey or dash. In the keeper's box the dash becomes a close save |
-| F | Jump. Kick near a high ball to head it |
-| Q, R | Poke or slide tackle |
-| 1, hold and release 2, 3, G | Lane change, rainbow flick, roulette or fake shot |
-| Space, Q as keeper in your box | Dive or pick up and drop a loose ball. Pass or kick to distribute within six seconds |
-| Leave pitch, H | Return to the sideline or go home |
-
-**Controller** uses the left stick to move and the right stick to aim. Press the right stick to face the ball. Hold the right trigger to charge, then release to kick. The left trigger takes a touch or cancels a kick. Both Xbox and PlayStation labels appear in Controls.
-
-**Touch** lets you drag the pitch to aim. Push the stick all the way to sprint. Hold **Kick** and slide sideways for curl or up for height. Tap **More** to reveal the skill moves. The gold ring marks your player. The smaller amber ring shows when the ball is in reach for a touch.
 
 ## Dink Donk Chess Club
 
@@ -85,7 +55,7 @@ python -m http.server 8000 --bind 127.0.0.1 --directory dist/client
 
 Open [the local room](http://127.0.0.1:8000/) in a WebGL-capable browser. Add `?muted=1` to start with sound muted.
 
-The static preview supports solo exploration, computer chess, puzzles and soccer practice. Multiplayer uses the same-origin `/api/room`, `/api/soccer` and `/api/chess` endpoints in `worker/index.js`. The deployed worker in `dist/server` expects a D1 database bound as `DB` and static files bound as `ASSETS`. The schema and migrations are in `db` and `drizzle`.
+The static preview supports solo exploration, computer chess and puzzles. Multiplayer uses the same-origin `/api/room` and `/api/chess` endpoints in `worker/index.js`. The deployed worker in `dist/server` expects a D1 database bound as `DB` and static files bound as `ASSETS`. The schema and migrations are in `db` and `drizzle`.
 
 ## Assets
 
