@@ -4,6 +4,19 @@
 
 Explore a 3D collection of 129 films, walk through Cinema Row with friends, and catch a screening at Dink Donk Cinemas.
 
+## Find the code
+
+Most of the game runs in your browser. The links below open the JavaScript files on GitHub.
+
+| Part of the game | Where to start |
+| --- | --- |
+| Film room | [Shelves, Blu-rays and room controls](dist/client/room.js) |
+| City | [Walking between locations](dist/client/explore.js) |
+| Cinema | [Screening rooms and seating](dist/client/auditorium.js) |
+| Chess club | [Boards and player controls](dist/client/chess.js) |
+| Dink Donk FC | [Controls](dist/client/soccer-controls.js) and [ball physics](dist/client/soccer-engine.js) |
+| Multiplayer | [Server for shared rooms and matches](worker/index.js) |
+
 ## Take a tour
 
 - Start on the sidewalk outside the apartments, facing the cinema and chess club. Select **Walk to cinema** to cross the street, pick up free popcorn and a drink, and choose a screen.
