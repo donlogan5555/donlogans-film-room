@@ -100,9 +100,10 @@ export const exercises=[
 
 // All tables share the visitor's deck. A new round never starts with the
 // position that just ended the previous one.
-export function createPuzzlePicker(){
-  let remaining=[],last;
-  return ()=>{
+export function createPuzzlePicker(deck,last){
+  let remaining=Array.isArray(deck)&&deck.every(i=>Number.isInteger(i)&&exercises[i]&&i!==last)
+    &&new Set(deck).size===deck.length?deck.slice():[];
+  function pick(){
     if(!remaining.length){
       remaining=exercises.map((_,i)=>i);
       for(let i=remaining.length-1;i>0;i--){
@@ -116,5 +117,42 @@ export function createPuzzlePicker(){
     }
     last=remaining.pop();
     return last;
+  }
+  pick.remaining=()=>remaining.slice();
+  return pick;
+}
+
+// This is a personal practice score. It never changes the live table rating.
+// Save the deck along with the run so reloading cannot skip a tough position.
+export function createPractice(){
+  const key='filmroom.chess.practice.v1';
+  let saved;
+  try{saved=JSON.parse(localStorage.getItem(key))}catch{}
+  const count=n=>Number.isSafeInteger(n)&&n>0?n:0;
+  let current=exercises.findIndex(p=>p.fen===saved?.fen);
+  const pick=createPuzzlePicker(current>=0?saved.deck:null,current);
+  let result=['solved','miss'].includes(saved?.result)?saved.result:'fresh';
+  let streak=count(saved?.streak),best=Math.max(streak,count(saved?.best));
+  function save(){
+    try{localStorage.setItem(key,JSON.stringify({streak,best,fen:exercises[current].fen,result,deck:pick.remaining()}))}catch{}
+  }
+  return {
+    get streak(){return streak},
+    get best(){return best},
+    start(action){
+      if(action==='next'||current<0||result==='solved'&&action!=='retry'){
+        if(action==='next'&&result==='fresh')streak=0;
+        current=pick();result='fresh';save();
+      }
+      return current;
+    },
+    miss(){
+      if(result!=='fresh')return;
+      streak=0;result='miss';save();
+    },
+    win(){
+      if(result==='fresh')best=Math.max(best,++streak);
+      result='solved';save();
+    }
   };
 }

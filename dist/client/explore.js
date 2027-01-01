@@ -1,11 +1,11 @@
-import {createStride} from './stride.js?v=ece37fbba9cb';
-import {directions} from './walkgrid.js?v=ece37fbba9cb';
-import {createStairwell} from './stairwell.js?v=ece37fbba9cb';
-import {createStreet} from './streetwalk.js?v=ece37fbba9cb';
-import {doorway,passage} from './doors.js?v=ece37fbba9cb';
-import {createProjection} from './show.js?v=ece37fbba9cb';
-import {seatAudience} from './audience.js?v=ece37fbba9cb';
-import {warmProjector} from './wall.js?v=ece37fbba9cb';
+import {createStride} from './stride.js?v=dbe10d7d87d8';
+import {directions} from './walkgrid.js?v=dbe10d7d87d8';
+import {createStairwell} from './stairwell.js?v=dbe10d7d87d8';
+import {createStreet} from './streetwalk.js?v=dbe10d7d87d8';
+import {doorway,passage} from './doors.js?v=dbe10d7d87d8';
+import {createProjection} from './show.js?v=dbe10d7d87d8';
+import {seatAudience} from './audience.js?v=dbe10d7d87d8';
+import {warmProjector} from './wall.js?v=dbe10d7d87d8';
 
 const pi=Math.PI, distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const clamp=t=>Math.min(1,Math.max(0,t)),ease=t=>clamp(t)**2*(3-2*clamp(t));
@@ -54,12 +54,12 @@ export function createTrip({T,scene,eye,viewer,el,canvas,stepOutside,clear,top,f
      decorate(street,{...street.cinema,x:-3.48,z:-19.27,width:2.23,height:2.2},'CINEMA',3,0,'Enter Dink Donk Cinemas',{red:true,trim:false});
      decorate(street,street.chess,'CHESS CLUB',10,0,'Enter the chess club',{street:true,trim:false});
    }else if(id===10){
-     const [{createChessRoom},{createClub}]=await Promise.all([import('./chess-room.js?v=ece37fbba9cb'),import('./chess.js?v=ece37fbba9cb')]);
+     const [{createChessRoom},{createClub}]=await Promise.all([import('./chess-room.js?v=dbe10d7d87d8'),import('./chess.js?v=dbe10d7d87d8')]);
      club=add(10,createChessRoom(T,redraw,clubName),1.7,[-5,-6,5,6,.15]);
      decorate(club,club.portals[0],'STREET',2,2,'Return to Cinema Row',{street:true});
      boards=createClub({name:clubName,update:(i,fen,status)=>{club.updateTable(i,fen,status);redraw()}});
    }else if(id===3){
-     const {createLobby}=await import('./lobby.js?v=ece37fbba9cb');
+     const {createLobby}=await import('./lobby.js?v=dbe10d7d87d8');
      lobby=add(3,await createLobby(T,redraw),1.06,[0,0,14,10,.125]);
      decorate(lobby,lobby.entry,'STREET',2,1,'Go outside',{trim:false,street:true});
      lobby.portals.forEach((d,i)=>decorate(lobby,d,'SCREEN 0'+(i+1),4+i,0,'Enter Screen '+(i+1),{trim:false,red:true}));
@@ -69,7 +69,7 @@ export function createTrip({T,scene,eye,viewer,el,canvas,stepOutside,clear,top,f
      decorate(a,a.door,'SCREEN 0'+(id-3),id+3,0,'Enter auditorium '+(id-3),{red:true});
    }else{
      if(!aud){
-       const {createAuditorium}=await import('./auditorium.js?v=ece37fbba9cb');
+       const {createAuditorium}=await import('./auditorium.js?v=dbe10d7d87d8');
        const data=await createAuditorium(T);
        aud=add(7,data,1.78,[-10,-2,11,20,.115]);
        if(typeof HTMLCanvasElement!=='undefined'){

@@ -386,44 +386,79 @@ function plaque(T,index){
 }
 
 // Four illustrated club prints, each using the same narrow press format.
+function heart(c,x,y,r,color){
+  c.save();c.translate(x,y);c.scale(r,r);c.fillStyle=color;
+  c.beginPath();c.moveTo(0,.92);
+  c.bezierCurveTo(-.31,.56,-1,.14,-1,-.35);
+  c.bezierCurveTo(-1,-.99,-.28,-1.04,0,-.55);
+  c.bezierCurveTo(.28,-1.04,1,-.99,1,-.35);
+  c.bezierCurveTo(1,.14,.31,.56,0,.92);
+  c.fill();c.restore();
+}
 function printSeries(T,index,redraw,art){
-  const [title,name,base,accent]=[
-    ['ALIEN GAMBIT','WITTY_ALIEN','#12243c','#73f0c3'],
+  const romance=index===2;
+  const [title,name,base,accent,magnify=0]=[
+    ['ALIEN GAMBIT','WITTY_ALIEN','#12243c','#73f0c3',1],
     ['THE ROOK!','LEVY ROZMAN','#471729','#ff7652'],
-    ['FORK OR MATE?','JYNXZI','#152d39','#ffbc43'],
+    ['MATING SEQUENCE','JYNXZI','#3e1124','#ff94a0',2],
     ['Qxf2#','xQc','#1e1c3a','#f582a5']
   ][index];
-  const map=paint(T,560,700,1,c=>{
+  // At 1.5× the two portrait prints fit the entire photograph at an
+  // integer multiple of its original resolution, including the board.
+  const scale=magnify?1.5:1;
+  const map=paint(T,560,700,scale,c=>{
     fill(c,0,0,560,700,base);
     for(const r of [13,23])rim(c,r,r,560-2*r,700-2*r,2,accent);
     const sans='900 "Arial Black",sans-serif';
-    for(const x of [62,498])diamond(c,x,73,6,12,accent);
-    for(const x of [55,505])diamond(c,x,616,5,9,accent);
-    for(let j=0;j<9;j++){
+    for(const x of [62,498]){
+      if(romance)heart(c,x,73,13,accent);
+      else diamond(c,x,73,6,12,accent);
+    }
+    if(!romance)for(const x of [55,505])diamond(c,x,616,5,9,accent);
+    if(magnify)for(const s of sides){
+      const x=280+s*186;
+      for(const d of sides){
+        for(let j=-1;j<=1;j++)fill(c,x+11*j-1,311+d*58,2,d*(98-24*Math.abs(j)),accent);
+        if(romance)heart(c,x,311+d*172,9,cream);
+        else diamond(c,x,311+d*172,6,11,cream);
+      }
+      for(const [r,col] of [[49,accent],[46,base],[42,gold],[40,base]])disc(c,x,311,r,col);
+      c.save();c.translate(x,311);c.scale(-s*.69,.69);c.translate(-50,-50);
+      knight(c,romance&&s===1?accent:cream,base);c.restore();
+    }else for(let j=0;j<9;j++){
       const w=228-Math.abs(4-j)*9;
       fill(c,280-w,135+j*41,w*2,18,accent+'1d');
     }
     label(c,'0'+(index+1),280,302,138,332,accent,sans);
     label(c,name,280,76,40,433,accent,sans);
-    label(c,title,280,563,76,485,cream,sans);
-    fill(c,88,616,384,3,accent);
+    if(romance){
+      label(c,'“I feel like we might have a',280,541,26,450,accent,'italic Georgia,serif');
+      label(c,title+'”',280,584,52,480,cream,'bold Georgia,serif');
+      fill(c,78,619,184,2,gold);fill(c,298,619,184,2,gold);
+      heart(c,280,620,9,accent);
+    }else{
+      label(c,title,280,563,76,485,cream,sans);
+      fill(c,88,616,384,3,accent);
+    }
     label(c,'DINK DONK   •   Nº 0'+(index+1),280,647,22,399,accent);
   });
   // Load only on entering the club. Each print stays a single static texture.
   if(!map.image)return map;
-  const images=[['alien.png'],['rook.jpg'],['fork.png'],['before.png','after.png']][index];
+  const images=[['gambit.jpg'],['rook.jpg'],['mating-sequence.jpg'],['before.png','after.png']][index];
   function frame(key,picture){
     const c=map.image.getContext('2d');
-    const [sx,sy,sw,sh,x,y,w,h]={
-      'alien.png':[0,0,300,270,76,116,408,367],
+    const pw=picture.width*magnify,ph=picture.height*magnify;
+    const [sx,sy,sw,sh,x,y,w,h]=magnify?[
+      0,0,picture.width,picture.height,Math.round(280*scale-pw/2)/scale,
+      Math.round(311*scale-ph/2)/scale,pw/scale,ph/scale
+    ]:{
       'rook.jpg':[0,48,516,291,45,166,470,265],
-      'fork.png':[19,0,476,473,94,115,372,370],
       'before.png':[195,0,385,640,52,116,223,368],
       'after.png':[180,0,385,640,285,116,223,368]
     }[key];
     c.save();
     fill(c,x-7,y-7,w+14,h+14,base);rim(c,x-5,y-5,w+10,h+10,3,accent);
-    c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+    c.imageSmoothingEnabled=!magnify;c.imageSmoothingQuality='high';
     c.drawImage(picture,sx,sy,sw,sh,x,y,w,h);
     c.restore();map.needsUpdate=true;redraw();
   }

@@ -12,7 +12,7 @@
 #chessClub .cc-head,.cc-row,#chessClub nav,#chessClub footer,.cc-detail label{display:flex;align-items:center;gap:9px}
 #chessClub .cc-head{padding:13px 20px;border-bottom:1px solid var(--cc-rule);gap:13px}
 #chessClub .crest{border-radius:50%;border:1px solid var(--cc-gold);padding:4px;background:#15322d;box-shadow:0 0 0 3px #061c1c66}
-.cc-name{font:23px/1.2 Georgia,serif;letter-spacing:.015em}
+.cc-name{min-width:0;font:23px/1.2 Georgia,serif;letter-spacing:.015em}
 #chessClub small{display:block;color:var(--cc-fade);font:12px/1.35 "Segoe UI",sans-serif}
 #chessClub .cc-name small{font-size:10px;letter-spacing:.19em;color:var(--cc-gold);margin-top:4px;text-transform:uppercase;font-weight:700}
 #chessClub button,#chessClub select{
@@ -20,12 +20,37 @@
   border:1px solid #ccecdc30;box-shadow:none;border-radius:9px;padding:8px 12px;backdrop-filter:none;
   background:#ffffff0b;white-space:normal;letter-spacing:0;transition:none;
 }
-#chessClub .cc-head button{margin-left:auto;padding:0;width:39px;min-height:39px;font:26px/1 Arial;border-radius:50%}
+#chessClub .cc-head [data-do=close]{flex:none;padding:0;width:39px;min-height:39px;font:26px/1 Arial;border-radius:50%}
+#chessClub .cc-pick-set{margin-left:auto;flex:none;gap:6px;padding:5px 11px;min-height:39px;font-size:13px}
+#chessClub .cc-pick-set .man{width:23px;height:23px}
+#chessClub .cc-pick-set[aria-expanded=true]{border-color:var(--cc-gold);color:var(--cc-gold)}
 #chessClub button:hover,#chessClub select:hover{background:#52746c59}
 #chessClub button.strong{color:#132d29;background:#edc98e;border-color:#f4d6a5;min-height:45px}
 #chessClub button.strong:hover{background:#ffdfaa}
 #chessClub select{background:#193533;max-width:100%;padding-right:6px}
 #chessClub button:focus-visible,#chessClub select:focus-visible{outline:3px solid #ffa054;outline-offset:-3px}
+/* The chooser sits in normal flow. Opening it leaves the board scale and
+   the positions of the clocks relative to the board unchanged. */
+#chessClub .cc-choices:not([hidden]){
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));contain:inline-size;
+  padding:10px 22px;gap:12px;background:#071b1a66;border-bottom:1px solid var(--cc-rule);
+}
+#chessClub .cc-choices button{
+  position:relative;min-width:0;flex-direction:column;gap:6px;padding:7px 5px;
+}
+#chessClub .cc-choices button[aria-pressed=true]{
+  color:var(--cc-gold);background:#34594e;border-color:var(--cc-gold);box-shadow:inset 0 0 0 1px var(--cc-gold);
+}
+#chessClub .cc-choices button[aria-pressed=true]::after{
+  content:'';position:absolute;right:max(7px,calc(50% - 43px));bottom:14px;
+  width:9px;height:5px;border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(-45deg);
+}
+.cc-sample{
+  flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));place-items:center;
+  width:100%;max-width:150px;aspect-ratio:3;border-radius:4px;
+  background:linear-gradient(to right,#efdfc2 33.333%,#498377 33.333% 66.667%,#efdfc2 66.667%);
+}
+#chessClub .cc-sample .man{width:94%;height:auto;aspect-ratio:1}
 .cc-main{display:grid;grid-template-columns:var(--board) 310px;gap:24px;align-items:stretch;padding:4px 22px 8px}
 .cc-match{container:cc-match / inline-size;min-width:0}
 .cc-player{
@@ -40,14 +65,11 @@
 .cc-material{grid-area:2/2;display:flex;align-items:center;gap:1px;line-height:1}
 .cc-material b{margin-left:3px;white-space:nowrap;color:var(--cc-gold);font-size:13px;font-variant-numeric:tabular-nums}
 .cc-stack{display:flex;flex:none;font-size:var(--capture)}
-#chessClub .man{display:block;width:30px;height:30px;stroke-width:1.9;stroke:#121d24;fill:#fffbeb;pointer-events:none;overflow:visible}
-#chessClub .man.b{fill:#172734;stroke:#0b151a;filter:drop-shadow(0 0 1.2px #fff9)}
-#chessClub .man.w{filter:drop-shadow(0 1.2px 1px #1b191c50)}
-#chessClub .man .etch{fill:none;stroke-width:1.65}
-#chessClub .man.b .etch{stroke:#d0e2df}
-#chessClub .crest .man{fill:var(--cc-gold)}
-#chessClub .cc-stack .man{width:1em;height:1em;stroke-width:2.3;filter:none}
-#chessClub .cc-stack .man.b{stroke:#d5e3da;fill:#13202b}
+#chessClub .man{display:block;width:30px;height:30px;pointer-events:none;overflow:visible}
+#chessClub .cc-player .man.b,#chessClub .cc-promote .man.b{filter:drop-shadow(0 0 1.3px #fffc)}
+#chessClub .cc-board .man{filter:drop-shadow(0 1.4px .7px #1b191c40)}
+#chessClub .cc-stack .man{width:1em;height:1em}
+#chessClub .cc-stack .man.b{filter:drop-shadow(0 0 .65px white) drop-shadow(0 0 .7px #fff9)}
 #chessClub .cc-stack .man+.man{margin-left:-.63em}
 .cc-player.turn:before{content:'';position:absolute;left:0;top:calc(50% - 15px);width:7px;height:7px;border-radius:50%;background:#8ce6ae;box-shadow:0 0 10px #9cefb4}
 .cc-player time{grid-area:1/3/3/4;font:bold 20px/1.4 Consolas,monospace;min-width:74px;text-align:center;color:var(--cc-fade);border-radius:5px}
@@ -84,6 +106,13 @@
 .cc-state{font:24px/1.25 Georgia,serif;letter-spacing:.005em}
 .cc-detail{display:grid;gap:13px}
 .cc-detail label{justify-content:space-between}
+.cc-streak{
+  display:flex;align-items:center;padding:6px 0;border-radius:7px;background:#06191659;
+  color:var(--cc-fade);font-size:13px;line-height:1.2;
+}
+.cc-streak span{flex:1;display:flex;align-items:baseline;justify-content:center;gap:8px}
+.cc-streak span+span{border-left:1px solid #dbc89c55}
+.cc-streak b{color:var(--cc-gold);font-size:16px;font-variant-numeric:tabular-nums}
 .cc-row>*{flex:1}
 #chessClub p{font-size:14px;color:var(--cc-fade);margin:0;line-height:1.5}
 .cc-notice{font-size:14px;color:var(--cc-gold)}
@@ -102,6 +131,9 @@
   .cc-main{display:flex;flex-direction:column;gap:0;align-items:center;padding:0 10px 10px}
   .cc-match{width:var(--board)}.cc-panel{width:max(var(--board), min(320px,100vw - 26px));gap:9px;padding:0;max-height:none}
   #chessClub .cc-head{padding:7px 11px;gap:7px}.cc-name{font-size:18px}
+  #chessClub .cc-choices:not([hidden]){padding:8px 10px;gap:7px}
+  #chessClub .cc-choices button{padding:6px 4px;gap:5px}
+  #chessClub .cc-choices button[aria-pressed=true]::after{bottom:12px}
   #chessClub .cc-name small{font-size:9px;margin-top:2px}
   #chessClub .crest{display:none}.cc-player{min-height:40px;font-size:13px;padding:3px 0}
   #chessClub small{font-size:11px}.cc-state{font-size:20px}.cc-detail{gap:8px}
@@ -110,13 +142,28 @@
   #chessClub p{font-size:13px}
 }
 
+@media(max-width:399px){
+  #chessClub .cc-pick-set{width:39px;padding:0}
+  #chessClub .cc-pick-set span{display:none}
+}
+@media(max-width:359px){
+  .cc-sample{grid-template-columns:repeat(2,minmax(0,1fr));aspect-ratio:2;background:linear-gradient(to right,#efdfc2 50%,#498377 50%)}
+  #chessClub .cc-sample .man:last-child{display:none}
+}
+
 @media(min-width:640px) and (max-height:520px) and (orientation:landscape){
   #chessClub{--board:min(calc(100vw - 341px), max(208px,100dvh - 122px));max-height:99dvh;max-width:100vw}
   #chessClub .cc-head{padding:4px 12px;gap:8px}
   #chessClub .crest{display:none}
   #chessClub .cc-name{font-size:17px}
   #chessClub .cc-name small{display:inline;margin-left:12px}
-  #chessClub .cc-head button{width:30px;min-height:30px}
+  #chessClub .cc-head [data-do=close]{width:30px;min-height:30px}
+  #chessClub .cc-pick-set{min-height:30px;padding:2px 8px}
+  #chessClub .cc-choices:not([hidden]){padding:5px 10px;gap:6px}
+  #chessClub .cc-choices button{flex-direction:row;padding:4px 21px 4px 6px;gap:6px;font-size:13px}
+  #chessClub .cc-choices button[aria-pressed=true]::after{right:7px;bottom:calc(50% - 1px)}
+  .cc-sample{width:52%;max-width:102px}
+  .cc-streak{padding:4px 0}
   #chessClub .cc-main{display:grid;grid-template-columns:var(--board) 299px;padding:0 10px;gap:12px;align-items:start}
   #chessClub .cc-panel{gap:6px;width:100%;padding:0 0 5px;max-height:calc(var(--board) + 75px);overflow-y:auto}
   #chessClub .cc-player{--capture:clamp(12px,5.8cqi,15px);min-height:36px;padding:0 2px 1px;font-size:13px}

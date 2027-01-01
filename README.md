@@ -16,8 +16,10 @@ Explore a 3D collection of 129 films, walk through Cinema Row with friends, and 
 
 - Pick a clock and a side, then use **Invite a friend** to copy the table link. Visitors can take an open seat or watch a game in progress. A link does not reserve a seat.
 - Tap a piece and its destination, or drag it. Legal destinations, the last move, checks, promotions and move history are shown on the board. Rematches swap sides.
+- Use **Pieces** (the knight button on small screens) to preview and switch between **Classic**, **Slate** and **Regal**. The setting stays in your browser and applies to the board, captured pieces and promotion choices.
 - Captured pieces appear beside each player. The leader’s **+1** means a one-pawn advantage. Knights and bishops are worth 3, rooks 5 and queens 9.
-- Choose **Computer** for three practice levels or **Puzzles** for 96 shuffled checkmates in one or two moves. Each position appears once per round. **Restart** retries the current puzzle. The wall art is decorative. Practice is local and unrated.
+- Choose **Computer** for three practice levels or **Puzzles** for 96 shuffled checkmates in one or two moves. Each position appears once per round. After checkmate, the next puzzle starts automatically. Practice is local and unrated.
+- Solve a puzzle on the first try to extend your streak. Hints are fine. A wrong move or skipping an unsolved puzzle breaks the streak. **Restart** lets you practice the same position without earning a second point. Your browser saves the current streak, personal best and unfinished puzzle.
 - The **Ratings** tab shows the ten highest casual ratings. Guest identity is stored in the browser. A fresh profile starts at 1200. Each player must make at least two moves for a result to count. An active player who disconnects for two minutes can lose the game.
 
 See [poster credits](dist/client/chess-art/credits.txt) and the [chess.js rules library license](dist/client/chess-LICENSE.txt).

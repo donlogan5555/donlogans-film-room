@@ -1,6 +1,6 @@
-import {Chess} from './chess-rules.js?v=ece37fbba9cb';
-import {icon,pieces} from './chess-pieces.js?v=ece37fbba9cb';
-import {exercises,createPuzzlePicker} from './chess-practice.js?v=ece37fbba9cb';
+import {Chess} from './chess-rules.js?v=dbe10d7d87d8';
+import {icon,pieces,pieceSets} from './chess-pieces.js?v=dbe10d7d87d8';
+import {exercises,createPractice} from './chess-practice.js?v=dbe10d7d87d8';
 
 const color=c=>c==='w'?'White':'Black',other=c=>c==='w'?'b':'w';
 const esc=s=>String(s).replace(/[&<>"]/g,t=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[t]));
@@ -39,11 +39,11 @@ export function material(board,moves,puzzle=false){
   }
   return {w:{icons:lost.b,lead:Math.max(0,balance)},b:{icons:lost.w,lead:Math.max(0,-balance)}};
 }
-function materialRow(side,{icons,lead},puzzle){
+function materialRow(side,{icons,lead},puzzle,style){
   const groups=[],labels=[];
   for(const [type,count] of Object.entries(icons)){
     if(count<=0)continue;
-    groups.push('<span class="cc-stack">'+icon(type,other(side)).repeat(count)+'</span>');
+    groups.push('<span class="cc-stack">'+icon(type,other(side),style).repeat(count)+'</span>');
     labels.push(count+' '+pieces[type]+(count===1?'':'s'));
   }
   if(!groups.length&&!lead)return '';
@@ -63,10 +63,23 @@ function guest(){
 
 export function createClub({name,update}){
   const id=guest(),dialog=document.createElement('dialog');
+  const styleKey='filmroom.chess.pieces.v1';
+  let style='classic';
+  try{
+    const saved=localStorage.getItem(styleKey);
+    if(Object.hasOwn(pieceSets,saved))style=saved;
+  }catch{}
+  const piece=(type,side)=>icon(type,side,style);
+  const setLabel=()=>piece('n','w')+'<span>Pieces</span>';
   dialog.id='chessClub';dialog.setAttribute('aria-label',name);
   dialog.innerHTML=`
-    <div class="cc-head"><div class="crest">${icon('n','w')}</div><div class="cc-name">${esc(name)}<small></small></div>
+    <div class="cc-head"><div class="crest">${icon('n','w','regal')}</div><div class="cc-name">${esc(name)}<small></small></div>
+      <button type="button" class="cc-pick-set" data-do="pieces" aria-label="Choose piece set" aria-expanded="false" aria-controls="pieceSets" title="Choose piece set">${setLabel()}</button>
       <button type="button" data-do="close" title="Back to the club (Esc)" aria-label="Back to the club" autofocus>×</button></div>
+    <div id="pieceSets" class="cc-choices" role="group" aria-label="Piece sets" hidden>
+      ${Object.entries(pieceSets).map(([key,label])=>`<button type="button" data-do="set-${key}" aria-pressed="${key===style}">
+        <span class="cc-sample">${icon('k','w',key)}${icon('n','b',key)}${icon('p','w',key)}</span>${label}</button>`).join('')}
+    </div>
     <div class="cc-main">
       <section class="cc-match">
         <div class="cc-player" id="farPlayer"></div>
@@ -93,7 +106,23 @@ export function createClub({name,update}){
   let active=false,poller,ticker,busy=false,loading=false,online=true,me,leaders=[],lastList=0;
   let worker,computer=null,level=2,human='w',soloActive=false,soloMinutes=0,soloStart,soloTimes,flag;
   let minutes=0,study=0,ply=0,hint=false,solved=new Set(),noticeTimer,movePending;
-  const drawPuzzle=createPuzzlePicker();
+  const practice=createPractice(),chooser=$('#pieceSets'),styleButton=$('.cc-pick-set');
+  let advanceTimer;
+  function toggleSets(open,focus=false){
+    chooser.hidden=!open;
+    styleButton.setAttribute('aria-expanded',String(open));
+    if(focus)(open?chooser.querySelector('[aria-pressed=true]'):styleButton)?.focus({preventScroll:true});
+  }
+  function applySet(next){
+    if(!Object.hasOwn(pieceSets,next)||drag)return;
+    style=next;
+    try{localStorage.setItem(styleKey,style)}catch{}
+    for(const b of chooser.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.do==='set-'+style));
+    styleButton.innerHTML=setLabel();
+    toggleSets(false,true);
+    draw();players();
+    if(promotion)showPromotion();
+  }
   const live=()=>cache.get(table);
   // chess.js replays every move to produce verbose history. Share the result
   // between the capture strip, board highlights and move list for this turn.
@@ -194,7 +223,7 @@ export function createClub({name,update}){
         p?.type==='k'&&p.color===game.turn()&&check?'check':''].join(' ');
       const label=sq+(p?' '+color(p.color)+' '+pieces[p.type]:'');
       html+=`<button class="${cls}" data-square="${sq}" aria-label="${label}" type="button">
-        ${p?icon(p.type,p.color):''}${i%8===0?'<i>'+sq[1]+'</i>':''}${i>=56?'<b>'+sq[0]+'</b>':''}</button>`;
+        ${p?piece(p.type,p.color):''}${i%8===0?'<i>'+sq[1]+'</i>':''}${i>=56?'<b>'+sq[0]+'</b>':''}</button>`;
     }
     const focus=document.activeElement?.dataset?.square;
     board.innerHTML=html;
@@ -204,15 +233,18 @@ export function createClub({name,update}){
     selection=selection===sq?null:sq;
     targets=selection?game.moves({square:selection,verbose:true}):[];draw();
   }
+  function showPromotion(){
+    promote.hidden=false;
+    promote.innerHTML='<span>Promote to</span>'+['q','r','b','n'].map(p=>btn('promote-'+p,piece(p,mySide())+pieces[p])).join('')+btn('cancel','Cancel');
+    promote.querySelector('button').focus();
+  }
   function choose(to){
     if(!canMove())return;
     const target=targets.find(m=>m.to===to);
     if(!target){pick(game.get(to)?.color===mySide()?to:null);return}
     const from=selection;resetPick();
     if(target.promotion){
-      promotion={from,to};promote.hidden=false;
-      promote.innerHTML='<span>Promote to</span>'+['q','r','b','n'].map(p=>btn('promote-'+p,icon(p,mySide())+pieces[p])).join('')+btn('cancel','Cancel');
-      promote.querySelector('button').focus();return;
+      promotion={from,to};showPromotion();return;
     }
     move({from,to});
   }
@@ -228,7 +260,7 @@ export function createClub({name,update}){
     if(!drag?.own||drag.id!==e.pointerId)return;
     if(!drag.moving&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)return;
     if(!drag.moving){
-      drag.moving=true;ghost.innerHTML=icon(drag.p.type,drag.p.color);ghost.hidden=false;
+      drag.moving=true;ghost.innerHTML=piece(drag.p.type,drag.p.color);ghost.hidden=false;
       board.querySelector('[data-square="'+drag.sq+'"]').classList.add('moving');
     }
     const rect=board.getBoundingClientRect();
@@ -247,6 +279,7 @@ export function createClub({name,update}){
 
   function stopBot(){
     worker?.terminate();worker=null;clearTimeout(computer);computer=null;
+    clearTimeout(advanceTimer);advanceTimer=null;
   }
   function think(){
     if(!soloActive||game.turn()===human||game.isGameOver()||flag)return;
@@ -258,7 +291,7 @@ export function createClub({name,update}){
       computer=setTimeout(()=>move(m),260);
     };
     try{
-      worker=new Worker(new URL('./chess-bot.js?v=ece37fbba9cb',import.meta.url),{type:'module'});
+      worker=new Worker(new URL('./chess-bot.js?v=dbe10d7d87d8',import.meta.url),{type:'module'});
       worker.onmessage=e=>play(e.data);
       worker.onerror=()=>play(null);
       worker.postMessage({fen,level});
@@ -277,10 +310,15 @@ export function createClub({name,update}){
       const puzzle=exercises[study];
       const played=game.move(m);
       if(played.san!==puzzle.line[ply]){
-        game.undo();draw();message('Try a different move. A hint is available.');return;
+        game.undo();practice.miss();render();message('Try a different move. A hint is available.');return;
       }
       ply++;hint=false;message('');
-      if(ply===puzzle.line.length)solved.add(study);
+      if(ply===puzzle.line.length){
+        solved.add(study);practice.win();
+        advanceTimer=setTimeout(()=>{
+          if(dialog.open&&mode==='study'&&ply===puzzle.line.length)switchTo('study','next');
+        },1800);
+      }
       else computer=setTimeout(()=>{
         game.move(puzzle.line[ply++]);render();
       },570);
@@ -322,8 +360,8 @@ export function createClub({name,update}){
       const rating=p&&isPublic()?' · '+p.rating:'';
       const current=side===game.turn()&&(isPublic()?live()?.status==='playing':!flag&&!game.isGameOver());
       el.classList.toggle('turn',current);
-      el.innerHTML=icon('k',side)+`<div class="cc-identity"><span>${who}</span><small>${color(side)}${rating}</small></div>`+
-        materialRow(side,tally[side],mode==='study')+`<time data-color="${side}"></time>`;
+      el.innerHTML=piece('k',side)+`<div class="cc-identity"><span>${who}</span><small>${color(side)}${rating}</small></div>`+
+        materialRow(side,tally[side],mode==='study',style)+`<time data-color="${side}"></time>`;
     }
     refreshClocks();
   }
@@ -374,9 +412,10 @@ export function createClub({name,update}){
   function studyPanel(){
     const t=exercises[study],won=ply===t.line.length;
     const waiting=!won&&ply%2===1;
+    const stats=`<div class="cc-streak" title="Solve on the first try. Skips and incorrect moves break your streak."><span>Streak <b>${practice.streak}</b></span><span>Best <b>${practice.best}</b></span></div>`;
     const goal=t.line.length-ply===1?'Find checkmate in one move.':'Find a forced mate in two moves.';
     return [won?'Solved · '+solved.size+' / '+exercises.length:waiting?'Opponent’s reply…':color(mySide())+' to play',
-      note(won?'Checkmate.':waiting?'There’s just one legal reply.':goal+(hint?' '+t.hints[ply/2]:''))+
+      stats+note(won?'Checkmate! Next puzzle coming up…':waiting?'There’s just one legal reply.':goal+(hint?' '+t.hints[ply/2]:''))+
       row(won||waiting?'':btn('hint',hint?'Hide hint':'Hint'),btn('retry','Restart'),btn('next',won?'Next puzzle':'Skip',true)),
       history(localMoves())];
   }
@@ -401,9 +440,9 @@ export function createClub({name,update}){
     if(!drag)draw();players();updateScene(table);
   }
 
-  function switchTo(next,retry=false){
+  function switchTo(next,puzzleAction){
     stopBot();resetPick();question=null;message('');mode=next;
-    if(mode==='study'&&!retry)study=drawPuzzle();
+    if(mode==='study')study=practice.start(puzzleAction);
     flag=null;soloActive=false;soloTimes=null;hint=false;ply=0;
     game=mode==='study'?new Chess(exercises[study].fen):isPublic()&&live()?new Chess(live().fen):new Chess();
     flipped=mySide()==='b';render();
@@ -425,12 +464,15 @@ export function createClub({name,update}){
     }
   }
   function leave(){
-    stopBot();question=null;dialog.close();clearInterval(ticker);updateScene(table);
+    stopBot();toggleSets(false);question=null;dialog.close();clearInterval(ticker);updateScene(table);
     if(mode==='live'&&live()?.you)request('leave');
     poll();
   }
   function action(a){
+    if(a==='pieces'){if(!drag)toggleSets(chooser.hidden,true);return}
+    if(a?.startsWith('set-')){applySet(a.slice(4));return}
     if(busy||!a)return;
+    if(!chooser.hidden)toggleSets(false);
     if(a==='cancel'){question=null;resetPick();render();return}
     if(a==='close'&&(question||promotion)){action('cancel');return}
     if(a==='close'||a==='resign'){
@@ -470,11 +512,14 @@ export function createClub({name,update}){
       return;
     }
     if(a==='hint'){hint=!hint;render();return}
-    if(a==='next'||a==='retry'){switchTo('study',a==='retry');return}
+    if(mode==='study'&&(a==='next'||a==='retry')){switchTo('study',a);return}
     if(['offer','decline','accept','leave','rematch'].includes(a))request(a);
   }
   dialog.addEventListener('click',e=>action(e.target.closest('[data-do]')?.dataset.do));
-  dialog.addEventListener('cancel',e=>{e.preventDefault();action('close')});
+  dialog.addEventListener('cancel',e=>{
+    e.preventDefault();
+    if(!chooser.hidden)toggleSets(false,true);else action('close');
+  });
   dialog.addEventListener('change',e=>{
     const n=Number(e.target.value);
     if(e.target.id==='cc-level')level=n;
