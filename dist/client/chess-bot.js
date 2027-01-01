@@ -1,4 +1,4 @@
-import {Chess} from './chess-rules.js?v=3e365d8bac50';
+import {Chess} from './chess-rules.js?v=03340582a8a3';
 
 const value={p:100,n:315,b:330,r:500,q:920,k:0},mate=30000;
 // Each completed depth becomes the fallback if the next one takes too long.

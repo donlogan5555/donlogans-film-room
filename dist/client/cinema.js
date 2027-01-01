@@ -1,7 +1,7 @@
 // A small on-air programme uses the official player for unscored dialogue and action.
 // Full scenes from the catalogue are external YouTube links.
-import {initWall} from './wall.js?v=3e365d8bac50';
-import {roomSound,localStereo} from './acoustics.js?v=3e365d8bac50';
+import {initWall} from './wall.js?v=03340582a8a3';
+import {roomSound,localStereo} from './acoustics.js?v=03340582a8a3';
 import {clips} from './scenes.js';
 import {discFor,discStatus,canPlay,broadcast} from './disc-program.js';
 import {drawProfile} from './letterboxd.js';

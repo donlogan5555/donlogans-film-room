@@ -1,4 +1,4 @@
-import {createMatch,assignPlayer,stepMatch} from './soccer-engine.js?v=3e365d8bac50';
+import {createMatch,assignPlayer,stepMatch} from './soccer-engine.js?v=03340582a8a3';
 
 // The match lives on the server. Predict between snapshots, replay only
 // unacknowledged button presses and smooth corrections in the render rig.
@@ -37,9 +37,6 @@ export function connectPitch({onSeat,notice}){
   function send(action,params){
     if(seat===null||queue.length>=4)return;
     queue.push({action,...params,seq:++seq});next=0;
-  }
-  function commands(input){
-    return {...input,...queue[0]};
   }
   async function sync(now,input){
     const action=joining?'join':seat!==null?'sync':'watch',token=id,n=epoch;
@@ -91,11 +88,16 @@ export function connectPitch({onSeat,notice}){
     }
   }
   function advance(dt,input){
-    const now=performance.now(),all=[],cmd=commands(input);
-    if(seat!==null)all[seat]=cmd;
+    const now=performance.now(),all=[];
+    // Predict the next edge without waiting for the first one to make
+    // a round trip. After a correction, replay only unacknowledged edges.
+    if(seat!==null){
+      const edge=queue.find(q=>q.seq>state.players[seat].seq);
+      all[seat]=edge?{...input,...edge}:input;
+    }
     stepMatch(state,all,dt);
     if(local){queue.shift();return}
-    if(enabled&&!flight&&now>=next&&!document.hidden)sync(now,seat!==null?cmd:undefined);
+    if(enabled&&!flight&&now>=next&&!document.hidden)sync(now,seat!==null?{...input,...queue[0]}:undefined);
   }
   return {active,join,leave,send,advance,get seat(){return seat},get state(){return state},
     get local(){return local},get joining(){return joining},get slow(){return !!failures}};

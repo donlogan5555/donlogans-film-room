@@ -1,0 +1,98 @@
+/* Pitch controls. This dialog also opens from the sideline, outside the HUD. */
+#fcSettings{
+  --mint:#80f4c8;--muted:#bccbda;--edge:1px solid #ffffff24;--pad:clamp(14px,2.1vw,24px);
+  position:fixed;inset:0;margin:auto;padding:0;overflow:hidden;
+  width:864px;max-width:calc(100vw - 28px);max-height:none;
+  height:min(744px,92vh);height:min(744px,92dvh);
+  background:#0b1928;color:#fbf9ea;border:1px solid #ffffff42;border-radius:16px;
+  font:550 14px/1.4 system-ui,sans-serif;box-shadow:0 16px 60px #0007
+}
+#fcSettings::backdrop{background:#030a15a6;backdrop-filter:blur(5px)}
+#fcSetup{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#fcSettings h2{font:800 clamp(21px,3vw,26px)/1.2 system-ui,sans-serif;letter-spacing:-.025em}
+#fcSettings :is(h3,.fc-setup-top b,th[scope=rowgroup]){
+  margin:0;color:var(--mint);font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase
+}
+#fcSettings p,.fc-setup-note{font-size:13px;line-height:1.5;color:var(--muted);font-weight:450}
+#fcSettings button{
+  background:#192d41;color:inherit;border:1px solid #ffffff32;border-radius:8px;
+  font:650 13px/1.25 system-ui,sans-serif;min-height:38px;padding:6px 13px;
+  box-shadow:none;backdrop-filter:none;overflow-wrap:anywhere
+}
+#fcSettings button:hover{background:#284761;border-color:#ffffff66}
+#fcSettings :is(button,input,summary):focus-visible{outline:2px solid #ffe267;outline-offset:2px}
+#fcSettings :is(#fcDone,#fcCancel){background:var(--mint);color:#07192a;padding-inline:20px}
+#fcSettings :is(#fcDone,#fcCancel):hover{background:#bcffe6}
+.fc-setup-top{display:flex;align-items:center;gap:8px;padding:14px var(--pad);border-bottom:var(--edge)}
+.fc-setup-top>div{margin-right:auto}
+.fc-setup-top b::before{
+  content:"";display:inline-block;width:18px;height:9px;margin-right:8px;transform:skewX(-18deg);
+  background:linear-gradient(90deg,#ff5560 45%,transparent 45% 55%,#64b7ff 55%)
+}
+#fcSettings #fcReset{background:none;color:var(--muted)}
+.fc-setup-columns{display:grid;grid-template-columns:35% minmax(0,1fr)}
+.fc-options,.fc-bindings,.fc-setup-columns{min-height:0;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#557088 transparent}
+.fc-options,.fc-bindings{overflow:auto}
+.fc-options{padding:18px var(--pad);border-right:var(--edge)}
+#fcSettings .fc-options h3{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+#fcSettings .fc-options h3:not(:first-child),.fc-options details{padding-top:14px;border-top:var(--edge);margin-top:14px}
+#fcCustom{color:#ffe267}
+.fc-presets{display:flex;gap:6px;margin-bottom:9px}
+#fcSettings .fc-presets button{flex:1;padding:5px}
+#fcSettings .fc-presets button[aria-pressed=true]{background:#174035;border-color:var(--mint);color:var(--mint)}
+.fc-options label{display:flex;align-items:center;gap:9px;min-height:32px;cursor:pointer}
+#fcMultiplier{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--mint)}
+.fc-options input{accent-color:var(--mint);margin:0;cursor:pointer}
+.fc-options input[type=range]{width:100%;height:26px;display:block}
+.fc-options input[type=checkbox]{width:18px;height:18px;flex:none}
+.fc-options summary{cursor:pointer;font-weight:700}
+.fc-options p{margin-top:8px}
+.fc-options dl{margin:10px 0}
+.fc-options dt{margin-top:7px;font-size:13px}
+.fc-options dd{margin:1px 0;color:var(--mint);font-size:13px;font-weight:600}
+.fc-bindings{padding:0 var(--pad) 14px;scroll-padding-top:68px;background:#091523}
+.fc-bindings table{width:100%;table-layout:fixed;border-spacing:0;text-align:left;overflow-wrap:anywhere}
+.fc-bindings thead th{position:sticky;top:0;background:#091523;color:var(--muted);font-size:12px;padding:14px 0;z-index:1}
+.fc-bindings thead th:first-child{width:37%}
+.fc-bindings thead th:not(:first-child){text-align:center}
+#fcSettings th[scope=rowgroup]{padding:12px 0 6px;border-top:var(--edge)}
+#fcSettings th[scope=row]{padding:5px 6px 5px 0;font-weight:550}
+.fc-bindings td{padding:3px 4px}
+#fcSettings td button{width:100%;padding:5px 4px;min-height:34px}
+.fc-bindings tbody tr:last-child td{padding-bottom:13px}
+#fcSettings tbody tr:last-child th[scope=row]{padding-bottom:15px}
+.fc-setup-note{border-top:var(--edge);padding:10px var(--pad)}
+#fcSaved{color:var(--mint);font-weight:600}
+#fcBindPrompt{position:absolute;inset:0;z-index:2;display:grid;place-items:center;background:#050d19ce;padding:14px;overflow:auto;outline:0}
+#fcBindPrompt>div{text-align:center;border:var(--edge);border-radius:12px;background:#11263b;padding:24px;max-width:100%}
+#fcSettings #fcBindHint{font-size:15px;color:var(--mint);margin:10px 0 18px}
+#fcBindPrompt p:last-child{margin-top:12px}
+#fcCancel{margin-left:8px}
+@media(pointer:coarse){
+  #fcSettings button,#fcSettings td button,.fc-options label{min-height:44px}
+}
+@media(max-width:759px){
+  #fcSettings{max-width:calc(100vw - 12px);height:calc(100dvh - 18px);border-radius:12px}
+  .fc-setup-columns{display:block;overflow:auto;scroll-padding-top:76px}
+  .fc-options,.fc-bindings{overflow:visible;border:0}
+  .fc-options{padding-block:13px}
+  .fc-setup-top{padding-block:9px;gap:5px}
+  #fcSettings .fc-setup-top button{padding-inline:11px}
+  .fc-bindings thead th{padding-block:10px}
+  .fc-setup-note{font-size:12px;padding-block:7px}
+}
+@media(max-width:480px){
+  #fcSettings{--pad:10px;font-size:13px}
+  #fcSettings .fc-setup-top b{font-size:10px;letter-spacing:.06em}
+  .fc-bindings thead th:first-child{width:33%}
+  .fc-bindings td{padding-inline:3px}
+  #fcSettings td button,.fc-bindings thead th{font-size:12px}
+  #fcBindPrompt>div{padding:16px 10px}
+  #fcSettings #fcBindPrompt button{padding-inline:10px}
+}
+@media(max-height:480px){
+  #fcSettings{height:calc(100dvh - 10px)}
+  .fc-setup-top{padding-block:6px}
+  .fc-setup-top b{display:none}
+  .fc-setup-note{padding-block:5px}
+}

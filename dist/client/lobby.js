@@ -1,6 +1,6 @@
 import {addHoppers} from './hoppers.js';
 import {routes,smooth} from './journey.js';
-import {crowdFade} from './streetwalk.js?v=3e365d8bac50';
+import {crowdFade} from './streetwalk.js?v=03340582a8a3';
 
 // The Workshop and journey.js both use (u,v) on the ground, in tiles.
 // Keep y vertical here. One tile is one unit throughout this scene.

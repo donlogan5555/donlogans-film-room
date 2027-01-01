@@ -16,21 +16,28 @@ Explore a 3D collection of 129 films, walk through Cinema Row with friends, and 
 
 Watch from the sideline or choose a role and join red or blue. **Invite** copies the shared pitch link. Up to six visitors can play together. Bots cover open positions. The score resets when the field empties. A connection failure on entry starts a separate offline practice session.
 
-| Match control | Action |
-| --- | --- |
-| WASD and Shift | Move and sprint |
-| C or Alt-drag | Aim with the camera |
-| F | Face the ball, or face upfield in possession |
-| Hold left click or J, then release | Charge and shoot |
-| Z or X while shooting | Curl left or right |
-| Right click or K | Pass |
-| Q | Chip |
-| E | Tackle, or dive as keeper in your own area |
-| R | Cut past a defender |
-| Space | Jump, then shoot near a high ball to head it |
-| Leave pitch | Return to the sideline |
+Select **Controls** on the sideline or during play. **Esc** opens the same menu during a match. Rebind a key, mouse button or controller button by selecting its cell, then pressing the new input. Changes are saved in this browser. **Classic** restores the earlier Dink Donk FC keyboard and mouse layout.
 
-On touchscreens, drag the pitch to aim. Push the stick all the way to sprint. Hold **Shoot** and slide sideways for curl. The numbered players wear red or blue and a gold ring marks yours. Rebound boards keep play moving in this small-sided game.
+| Standard match controls | Action |
+| --- | --- |
+| WASD, Shift, Space | Move, sprint or rush past the ball |
+| C, V/B, Y | Toggle mouse look, turn left/right or face the ball |
+| Hold left click or J, then release | Pass or shoot. Aim low to roll the ball, high to lift it |
+| Hold Alt while charging | Freeze the camera and move the mouse to set curl and height |
+| Z / X | Bend left or right. Half power gives the strongest spin |
+| Right click | Touch in the direction of movement. Hold Shift for a longer touch. During a charge, cancel the kick |
+| Middle click or K, L, T | Assisted pass, manual ground pass or chip |
+| E | Call for a pass or celebrate a goal |
+| Ctrl, Ctrl + F | Jockey or dash. In the keeper's box the dash becomes a close save |
+| F | Jump. Kick near a high ball to head it |
+| Q, R | Poke or slide tackle |
+| 1, hold and release 2, 3, G | Lane change, rainbow flick, roulette or fake shot |
+| Space, Q as keeper in your box | Dive or pick up and drop a loose ball. Pass or kick to distribute within six seconds |
+| Leave pitch, H | Return to the sideline or go home |
+
+**Controller** uses the left stick to move and the right stick to aim. Press the right stick to face the ball. Hold the right trigger to charge, then release to kick. The left trigger takes a touch or cancels a kick. Both Xbox and PlayStation labels appear in Controls.
+
+**Touch** lets you drag the pitch to aim. Push the stick all the way to sprint. Hold **Kick** and slide sideways for curl or up for height. Tap **More** to reveal the skill moves. The gold ring marks your player. The smaller amber ring shows when the ball is in reach for a touch.
 
 ## Dink Donk Chess Club
 

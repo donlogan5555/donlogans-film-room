@@ -1,11 +1,11 @@
-import {createStride} from './stride.js?v=3e365d8bac50';
-import {directions} from './walkgrid.js?v=3e365d8bac50';
-import {createStairwell} from './stairwell.js?v=3e365d8bac50';
-import {createStreet} from './streetwalk.js?v=3e365d8bac50';
-import {doorway,passage} from './doors.js?v=3e365d8bac50';
-import {createProjection} from './show.js?v=3e365d8bac50';
-import {seatAudience} from './audience.js?v=3e365d8bac50';
-import {warmProjector} from './wall.js?v=3e365d8bac50';
+import {createStride} from './stride.js?v=03340582a8a3';
+import {directions} from './walkgrid.js?v=03340582a8a3';
+import {createStairwell} from './stairwell.js?v=03340582a8a3';
+import {createStreet} from './streetwalk.js?v=03340582a8a3';
+import {doorway,passage} from './doors.js?v=03340582a8a3';
+import {createProjection} from './show.js?v=03340582a8a3';
+import {seatAudience} from './audience.js?v=03340582a8a3';
+import {warmProjector} from './wall.js?v=03340582a8a3';
 
 const pi=Math.PI, distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const clamp=t=>Math.min(1,Math.max(0,t)),ease=t=>clamp(t)**2*(3-2*clamp(t));
@@ -56,17 +56,17 @@ export function createTrip({T,scene,eye,viewer,el,canvas,stepOutside,clear,top,f
      decorate(street,street.chess,'CHESS CLUB',10,0,'Enter the chess club',{street:true,trim:false});
      decorate(street,street.pitch,fieldName,11,0,'Enter Dink Donk FC',{street:true,trim:false});
    }else if(id===11){
-     const [{createPitch},{createSoccer}]=await Promise.all([import('./soccer-pitch.js?v=3e365d8bac50'),import('./soccer.js?v=3e365d8bac50')]);
+     const [{createPitch},{createSoccer}]=await Promise.all([import('./soccer-pitch.js?v=03340582a8a3'),import('./soccer.js?v=03340582a8a3')]);
      field=add(11,createPitch(T,redraw),1.55,[-12.3,-14.5,-9.5,14.5,.16]);
      decorate(field,field.portals[0],'STREET',2,3,'Return to Cinema Row',{street:true});
      football=createSoccer({T,scene:field.scene,updateScore:field.updateScore,eye,viewer,canvas,flash,halt,releaseLook,changed:buttons});
    }else if(id===10){
-     const [{createChessRoom},{createClub}]=await Promise.all([import('./chess-room.js?v=3e365d8bac50'),import('./chess.js?v=3e365d8bac50')]);
+     const [{createChessRoom},{createClub}]=await Promise.all([import('./chess-room.js?v=03340582a8a3'),import('./chess.js?v=03340582a8a3')]);
      club=add(10,createChessRoom(T,redraw,clubName),1.7,[-5,-6,5,6,.15]);
      decorate(club,club.portals[0],'STREET',2,2,'Return to Cinema Row',{street:true});
      boards=createClub({name:clubName,update:(i,fen,status)=>{club.updateTable(i,fen,status);redraw()}});
    }else if(id===3){
-     const {createLobby}=await import('./lobby.js?v=3e365d8bac50');
+     const {createLobby}=await import('./lobby.js?v=03340582a8a3');
      lobby=add(3,await createLobby(T,redraw),1.06,[0,0,14,10,.125]);
      decorate(lobby,lobby.entry,'STREET',2,1,'Go outside',{trim:false,street:true});
      lobby.portals.forEach((d,i)=>decorate(lobby,d,'SCREEN 0'+(i+1),4+i,0,'Enter Screen '+(i+1),{trim:false,red:true}));
@@ -76,7 +76,7 @@ export function createTrip({T,scene,eye,viewer,el,canvas,stepOutside,clear,top,f
      decorate(a,a.door,'SCREEN 0'+(id-3),id+3,0,'Enter auditorium '+(id-3),{red:true});
    }else{
      if(!aud){
-       const {createAuditorium}=await import('./auditorium.js?v=3e365d8bac50');
+       const {createAuditorium}=await import('./auditorium.js?v=03340582a8a3');
        const data=await createAuditorium(T);
        aud=add(7,data,1.78,[-10,-2,11,20,.115]);
        if(typeof HTMLCanvasElement!=='undefined'){
@@ -112,7 +112,7 @@ export function createTrip({T,scene,eye,viewer,el,canvas,stepOutside,clear,top,f
      menu(position==='keeper'?'Role · Keeper':position==='outfield'?'Role · Outfield':'Role · Any',()=>{
        position=position==='keeper'?'outfield':position==='outfield'?undefined:'keeper';buttons();
      });
-     menu('Invite',football.invite);go('Street',0);
+     menu('Controls',football.openControls);menu('Invite',football.invite);go('Street',0);
    }else if(zone===10){
      club.tables.forEach((t,i)=>menu('Table '+(i+1),()=>use(tableAction(i)),i===0));
      go('Street',0);
@@ -419,7 +419,7 @@ export function createTrip({T,scene,eye,viewer,el,canvas,stepOutside,clear,top,f
    }
  }
  function walk(dt,f,r,sprint,pace){
-   if(football?.playing){football.move(f,r,sprint);return}
+   if(football?.playing)return;
    if(transition){animateDoor(dt);return}
    if((f||r)&&(chair||journey))cancel();
    if(chair){

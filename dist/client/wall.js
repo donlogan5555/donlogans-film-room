@@ -1,4 +1,4 @@
-import {roomSound} from './acoustics.js?v=3e365d8bac50';
+import {roomSound} from './acoustics.js?v=03340582a8a3';
 // The native player remains a separate, interactive iframe. It is never sampled
 // by WebGL. The only external script is the official YouTube IFrame Player API.
 const width=960,height=540;

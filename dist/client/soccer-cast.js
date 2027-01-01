@@ -1,4 +1,4 @@
-import {BALL_RADIUS} from './soccer-engine.js?v=3e365d8bac50';
+import {BALL_RADIUS} from './soccer-engine.js?v=03340582a8a3';
 
 // Build a sewn panel pattern on a sphere from the twelve corners of an
 // icosahedron. Great-circle distance keeps the panels continuous at the seam.
@@ -32,6 +32,9 @@ function football(T){
 
 const kits=[0xff354e,0x2088ff],dark=[0x851332,0x103288],light=[0xffbf74,0x82ffff];
 const numbers=[9,7,1];
+// Sample the simulation's countdowns so a late snapshot resumes a gesture
+// in progress instead of starting a second animation.
+const pulse=(remaining,duration)=>remaining>0?Math.sin(Math.PI*Math.min(1,remaining/duration)):0;
 export function createSquads(T,scene){
   const ball=football(T),base=new T.Group();scene.add(base);base.add(ball);
   // Only blocked fragments of the ball are drawn a second time. This makes
@@ -62,6 +65,9 @@ export function createSquads(T,scene){
   }
   const ring=new T.Mesh(new T.RingGeometry(.51,.56,50),new T.MeshBasicMaterial({color:0xffef86,toneMapped:false}));
   ring.rotation.x=-Math.PI/2;base.add(ring);
+  const ready=new T.Mesh(new T.RingGeometry(.205,.233,36),new T.MeshBasicMaterial({
+    color:0xffc04a,transparent:true,opacity:.76,depthWrite:false,toneMapped:false}));
+  ready.name='Manual touch available';ready.rotation.x=-Math.PI/2;base.add(ready);
   const marker=new T.Group();base.add(marker);
   const arrow=new T.Shape();
   arrow.moveTo(0,-1.47);arrow.lineTo(.19,-.92);arrow.lineTo(0,-1.04);arrow.lineTo(-.19,-.92);arrow.closePath();
@@ -124,7 +130,9 @@ export function createSquads(T,scene){
     return {root,core,limbs,shade:shadow(.41)};
   });
   round.dispose();tube.dispose();
-  const axis=new T.Vector3();
+  const axis=new T.Vector3(),boot=new T.Vector3();
+  // Contact points along the heel, sole and toe, relative to the knee.
+  const studs=[[-.432,-.10],[-.478,.071],[-.432,.228]];
   let prevPhase='';
   function draw(state,you,yaw,dt){
     const snap=!prevPhase||state.phase==='kickoff'&&prevPhase!=='kickoff';
@@ -134,29 +142,81 @@ export function createSquads(T,scene){
       const p=state.players[i],pos=root.position,step=p.step;
       const desired=Math.atan2(p.ax,p.az),delta=desired-root.rotation.y;
       pos.x+=(p.x-pos.x)*t;pos.y+=(p.y-pos.y)*t;pos.z+=(p.z-pos.z)*t;
-      root.rotation.y+=Math.atan2(Math.sin(delta),Math.cos(delta))*(snap?1:1-Math.exp(-dt*17));
+      const turn=p.roulette||p.dive?32:17;
+      root.rotation.y+=Math.atan2(Math.sin(delta),Math.cos(delta))*(snap?1:1-Math.exp(-dt*turn));
       const speed=Math.min(1,Math.hypot(p.vx,p.vz)/5),cheer=state.goal===p.team;
-      core.position.y=.86+speed*.055*Math.abs(Math.sin(step))+(cheer?.12*Math.abs(Math.sin(state.time*6)):0);
-      core.rotation.x=.13*speed+(p.header>0?.48:p.tackle>0?-.53:0);
-      const dive=p.dive>0?Math.sin(Math.PI*p.dive/.42):0;
-      core.rotation.z=dive?-Math.cos(root.rotation.y)*p.diveX*1.14*dive:p.stun>0?.28:p.skill>0?-.19:0;
-      if(dive)core.position.y-=.31*dive;
+      const wave=p.call>0?Math.min(1,p.call*5,(1.6-p.call)*7):0;
+      const celebrate=state.phase==='goal'&&wave>0;
+      const dive=pulse(p.dive,.42),save=pulse(p.save,.36),dash=pulse(p.dash,.22);
+      const tackle=pulse(p.tackle,.31),poke=pulse(p.poke,.17),kick=pulse(p.kick,.26);
+      const spin=pulse(p.roulette,.5),reach=Math.cos(root.rotation.y)*(p.diveX||0);
+      const guard=p.input?.jockey&&!p.hold&&!p.dash&&!p.dive&&!p.tackle&&!p.roulette&&
+        !p.skill&&!p.y&&state.phase==='play' ? 1 : 0;
+      const crouch=Math.max(guard*.48,save);
+      const bounce=cheer||celebrate?(.12+.15*wave)*Math.abs(Math.sin(state.time*6)):0;
+      core.position.y=.86+speed*.055*Math.abs(Math.sin(step))+bounce
+        -.31*dive-.51*tackle-.17*crouch-.06*dash-.06*poke;
+      core.rotation.x=.13*speed+.48*pulse(p.header,.3)-.56*tackle+.21*dash+.19*crouch
+        +.08*poke-.08*kick+(p.rushing ? .1 : 0);
+      core.rotation.z=-reach*1.14*dive+.28*pulse(p.stun,.22)-.19*pulse(p.skill,.275)
+        -.27*(p.turn||0)*spin+.12*poke;
+      let ground=0;
       for(const {side,arm,thigh,shin} of limbs){
-        const swing=side*Math.sin(step)*speed,shot=side===1&&p.kick>0;
-        arm.rotation.x=swing*.74-.12;arm.rotation.z=side*(dive?2.66:cheer?2.53:p.y>.1?.9:.21+speed*.13);
-        thigh.rotation.x=shot?-1.24:p.tackle>0?-1.04:swing*.73-.16-(p.y>.13?.41:0);
-        shin.rotation.x=shot?.17:.19+.82*Math.max(0,swing)+(p.y>.13?.56:0);
+        const swing=side*Math.sin(step)*speed*(1-tackle)*(1-dive),lead=side===1;
+        const strike=lead?Math.max(kick,poke):0;
+        const raise=celebrate||lead?wave:0;
+        const hand=raise*(.22*Math.sin(14*state.time)+2.66);
+        const spread=.21+speed*.13+spin*.68+.51*crouch+.34*poke+.46*tackle;
+        arm.rotation.x=swing*(p.rushing ? .96 : .74)-.12+side*.46*dash-.63*save;
+        arm.rotation.z=side*Math.max(spread,hand,cheer?2.41:0,p.y>.1 ? .9 : 0);
+        if(p.hold){
+          // The gloves cup the ball even while the torso leans into a run.
+          arm.rotation.x=-.60+core.rotation.x;arm.rotation.z=-side*.12;
+        }else if(p.dive){
+          const leading=side*reach>0;
+          arm.rotation.z=side*(.4+(leading?2.52:1.73)*dive);arm.rotation.x=-.36;
+        }
+        thigh.rotation.z=side*(crouch*.43+.16*tackle);
+        thigh.rotation.x=(swing*.54-.16-(p.y>.13 ? .41 : 0)-.64*crouch)*(1-strike)
+          -strike*(1.28-.26*poke)-side*.38*dash;
+        shin.rotation.x=.19+(.82*Math.max(0,swing)+(p.y>.13 ? .56 : 0)+crouch*.88)*(1-strike);
+        if(p.tackle){
+          thigh.rotation.x+=(lead?-.84:-1.29)*tackle;
+          shin.rotation.x+=(lead?-.14:.74)*tackle;
+        }
+        for(const [y,z] of studs){
+          boot.set(0,y,z).applyQuaternion(shin.quaternion).add(shin.position)
+            .applyQuaternion(thigh.quaternion).add(thigh.position).applyQuaternion(core.quaternion);
+          ground=Math.max(ground,-boot.y);
+        }
       }
+      // Plant the lower boot through a slide or crouch without flattening
+      // jumps, dives or celebrations.
+      core.position.y=Math.max(ground+.026+.026*dive,core.position.y);
+      if(!p.y&&!p.dive&&!bounce)core.position.y=Math.min(ground+.03+.05*speed,core.position.y);
       shade.position.set(pos.x,.022,pos.z);shade.scale.y=.69;
     });
     const b=state.ball,v=ball.position;
     axis.set(b.vz,0,-b.vx);const rate=axis.length();
     if(rate>.01)ball.rotateOnWorldAxis(axis.normalize(),dt*rate/BALL_RADIUS);
     ball.rotateY(dt*b.spin);
-    v.x+=(b.x-v.x)*t;v.y+=(b.y-v.y)*t;v.z+=(b.z-v.z)*t;
+    if(state.players[state.owner]?.hold){
+      // Mix the held ball with the keeper's rendered pose. Interpolating it
+      // separately would let it slide between the arms during a quick turn.
+      const {root,core}=players[state.owner];
+      v.set(.44*Math.sin(root.rotation.y),core.position.y+.26,.44*Math.cos(root.rotation.y));
+      v.add(root.position);
+    }else{
+      v.x+=(b.x-v.x)*t;v.y+=(b.y-v.y)*t;v.z+=(b.z-v.z)*t;
+    }
     drop.position.set(v.x,.025,v.z);drop.scale.setScalar(1/(1+v.y*.12));
     ghost.visible=ring.visible=marker.visible=you!=null;
+    ready.visible=false;
     if(you!=null){
+      const p=state.players[you],d=Math.hypot(p.x-b.x,p.z-b.z);
+      ready.visible=state.phase==='play'&&p.y===0&&!p.stun&&!p.cooldown&&b.y<.8&&d<1&&
+        (state.owner==null||state.owner===you||d<.68)&&(!b.lock||state.last!==you);
+      ready.position.set(v.x,.033,v.z);
       const {x,z}=players[you].root.position;
       ring.position.set(x,.036,z);marker.position.set(x,.037,z);marker.rotation.y=yaw;
       return players[you].root.position;

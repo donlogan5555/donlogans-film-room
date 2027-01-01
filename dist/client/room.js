@@ -1,17 +1,17 @@
-import {createHops} from './jump.js?v=3e365d8bac50';
-import {initCinema} from './cinema.js?v=3e365d8bac50';
+import {createHops} from './jump.js?v=03340582a8a3';
+import {initCinema} from './cinema.js?v=03340582a8a3';
 import {films as programmes} from './disc-scenes.js';
-import {initLights} from './lights.js?v=3e365d8bac50';
-import {initOutside} from './outside.js?v=3e365d8bac50';
-import {fitOpening} from './portal.js?v=3e365d8bac50';
-import {createStride} from './stride.js?v=3e365d8bac50';
+import {initLights} from './lights.js?v=03340582a8a3';
+import {initOutside} from './outside.js?v=03340582a8a3';
+import {fitOpening} from './portal.js?v=03340582a8a3';
+import {createStride} from './stride.js?v=03340582a8a3';
 import {initReader} from './reader.js';
 import {initDisc,discView,seats} from './disc.js';
-import {initGuests} from './guests.js?v=3e365d8bac50';
+import {initGuests} from './guests.js?v=03340582a8a3';
 import {createEditor} from './arrange.js';
 import {mountShelves} from './shelves.js';
-import {mountSign} from './collection-sign.js?v=3e365d8bac50';
-import {createTrip} from './explore.js?v=3e365d8bac50';
+import {mountSign} from './collection-sign.js?v=03340582a8a3';
+import {createTrip} from './explore.js?v=03340582a8a3';
 let trip,discPlayer,cinema,stepGuests,stepLights,stepOutside;
 import * as T from './vendor/three.module.min.js';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
@@ -1401,7 +1401,6 @@ function bind(){
     if(!settings.open&&(document.querySelector('dialog[open]')||e.target?.closest?.('input,textarea,select,[contenteditable=true]')))return;
     if(trip?.playingSoccer){
       if(!e.repeat&&e.code==='KeyH'){resetViewer();return}
-      if(/^Key[WASD]$|^Arrow|^Shift/.test(e.code)){pressed.add(e.code);e.preventDefault()}
       return;
     }
     if(e.code==='KeyZ'&&mode!=='library'&&mode!=='drop'&&!e.repeat){showSettings();return}

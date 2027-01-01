@@ -20,7 +20,7 @@ body.playingFootball :is(header,#mouseLook,#target,#lookPrompt,#excursion,#jumpT
 #fcBanner{top:22%;padding:8px 19px;background:var(--fc-bg);box-shadow:0 3px 0 #94f6d2;font-size:clamp(13px,2vw,21px);white-space:nowrap}
 #fcCharge{top:73%;background:#101826d4;border:2px solid white;padding:2px;width:148px}
 #fcCharge i{display:block;height:6px;border-radius:6px;transform-origin:left;background:linear-gradient(90deg,#67ffbb,#ffdd6d,#ff4866)}
-.fc-guide{bottom:max(18px,env(safe-area-inset-bottom));width:max-content;max-width:76%;padding:8px 17px;background:var(--fc-bg);font-weight:500;font-size:12px;line-height:1.6}
+.fc-guide{white-space:pre-line;bottom:max(18px,env(safe-area-inset-bottom));width:max-content;max-width:94%;padding:8px 17px;background:var(--fc-bg);font-weight:500;font-size:12px;line-height:1.6}
 @media(pointer:coarse),(max-width:720px){
  .playingFootball #joystick{display:block!important;position:fixed;bottom:max(21px,env(safe-area-inset-bottom));left:max(18px,env(safe-area-inset-left));height:106px;width:106px;background:#0c1e2db8;border-radius:50%;border:1px solid #ffffff4a;touch-action:none}
  .playingFootball #joystick span{position:absolute;inset:32px;background:#fff9d7cd;border-radius:50%}
@@ -37,9 +37,11 @@ body.playingFootball :is(header,#mouseLook,#target,#lookPrompt,#excursion,#jumpT
  #football .fc-touch button:active{filter:brightness(1.7)}
  #football [data-play="kick"]{grid-column:2/4;background:#fce485;color:#111e27}
  #football [data-play="pass"]{background:#127754}
- #football [data-play="face"]{grid-column:span 2}
- #football [data-play="jump"]{grid-row:1;grid-column:3}
- #football [data-play="pass"]{grid-row:3;grid-column:1}
+ #football .fc-touch[data-more="false"] button:nth-child(n+12),
+ #football .fc-touch[data-more="true"] button:nth-child(n+4):nth-child(-n+9){display:none}
+ #football .fc-touch[data-more="true"] [data-play="more"]{border-color:#80f4c8;color:#80f4c8}
+ #football .fc-touch button[data-play="pass"]{grid-row:4;grid-column:1}
+ #football .fc-touch button[data-play="kick"]{grid-row:4}
  #fcCharge{top:60%}
 }
 @media(max-height:470px){
@@ -58,4 +60,33 @@ body[data-away="11"] #explore #target{bottom:112px}
 }
 @media(max-height:470px){
  body[data-away="11"] #explore #target{bottom:76px}
+}
+#fcSettings [hidden],#football [hidden]{display:none!important}
+#fcEnergy{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--fc-gap) + 73px);width:144px;padding:2px;border-radius:8px;background:#071122d9;text-align:center}
+#fcEnergy i{display:block;height:4px;border-radius:6px;transform-origin:left}
+#fcEnergy span:not(:empty){display:block;margin:3px;font-size:11px;color:#ffebaf}
+#fcSpin{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);width:54px;height:54px;display:grid;place-items:center;border-radius:50%;border:2px solid #fff9;background:linear-gradient(#f4fffa70,#f4fffa70) center / 1px 100% no-repeat,linear-gradient(#f4fffa70,#f4fffa70) center / 100% 1px no-repeat,#092235a8}
+#fcSpin b{border-radius:50%;background:#ffeb86;width:9px;height:9px;box-shadow:0 0 0 2px #131923}
+@media(max-width:870px){
+  .fc-menu{flex-direction:column}
+  #football .fc-menu button{min-height:34px;padding:0 7px}
+}
+@media(pointer:coarse),(max-width:720px){
+  #fcEnergy{top:calc(var(--fc-gap) + 58px);width:108px}
+  #fcBanner{top:35%}
+  #football .fc-touch{grid-template-columns:repeat(3,clamp(48px,16vw,62px));gap:4px}
+  #football .fc-touch button{min-height:clamp(37px,9vh,48px);font-size:clamp(10px,3vw,12px)}
+  #fcCharge{top:53%;width:98px}
+}
+@media(max-height:470px){
+  #fcBanner{top:32%;font-size:12px;padding:4px 10px}
+  #fcEnergy{top:calc(var(--fc-gap) + 56px)}
+  #fcCharge{top:62%}
+  .fc-menu{top:6px}
+}
+@media(max-width:365px){
+  .playingFootball #joystick{width:90px;height:90px;left:7px}
+  .fc-menu{top:90px}
+  #football .fc-touch{right:6px}
+  #fcMap{width:43px;right:4px}
 }

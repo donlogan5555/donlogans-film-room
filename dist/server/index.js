@@ -3759,6 +3759,8 @@ const limit = (x,a,b) => Math.max(a,Math.min(b,x));
 const length = Math.hypot;
 const attack = team => team === 'red' ? -1 : 1;
 const opposite = team => team === 'red' ? 'blue' : 'red';
+const keeperInArea = (p,i) => i%3===2&&Math.abs(p.x)<=5.42&&-attack(p.team)*p.z>=10.2;
+const isKick = action => action==='kick'||action==='pass'||action==='chip';
 function unit(x,z,ax=0,az=-1){
   const d=length(x,z);
   return d>.0001 ? [x/d,z/d] : [ax,az];
@@ -3773,7 +3775,9 @@ function kickoff(s,team){
     const x=role===1?dir*3.45:0;
     const z=-dir*(role===2?11.65:role===1?4.95:p.team===team?.69:3.55);
     Object.assign(p,{x,y:0,z,vx:0,vy:0,vz:0,ax:0,az:dir,
-      kick:0,tackle:0,dive:0,diveX:0,header:0,skill:0,stun:0,cooldown:0,step:0,touch:0,pending:null,input:null,age:0});
+      kick:0,tackle:0,dive:0,diveX:0,header:0,skill:0,stun:0,cooldown:0,step:0,touch:0,
+      call:0,poke:0,pokeCooldown:0,slideCooldown:0,poked:false,dash:0,save:0,roulette:0,turn:0,
+      hold:0,pickupCooldown:0,stamina:1,exhausted:false,rushing:false,pending:null,input:null,age:0});
   });
 }
 
@@ -3787,7 +3791,9 @@ function createMatch(team='red'){
 function assignPlayer(state,index,human=true){
   const p=state.players[index];
   if(!p)return;
-  p.human=!!human;p.seq=0;p.input=p.pending=null;p.age=0;
+  if(p.hold)dropBall(state,p);
+  p.human=!!human;p.seq=0;p.input=p.pending=null;p.age=0;p.call=0;
+  if(!p.human){p.stamina=1;p.exhausted=p.rushing=false}
   return p;
 }
 
@@ -3798,11 +3804,18 @@ function command(p,c){
   const facing=unit(x,z,p.ax,p.az);
   const [ax,az]=unit(c.ax||0,c.az||0,...facing);
   const curve=limit(c.curve||0,-1,1);
-  p.input={x:x/m,z:z/m,ax,az,curve,sprint:!!c.sprint};
+  const sprint=!!c.sprint,jockey=!!c.jockey,rush=!!c.rush;
+  p.input={x:x/m,z:z/m,ax,az,curve,sprint,jockey,rush};
   p.age=0;
   if(c.action&&c.seq>p.seq){
     p.seq=c.seq;
-    p.pending={action:c.action,ax,az,curve,power:limit(c.power??.72,0,1),ttl:.23};
+    if(c.action==='call'){p.call=1.6;return}
+    // Capture modifiers and touch direction on the press, even when the
+    // player lets go before the next physics step or the ball arrives.
+    const touch=c.action==='dribble'||c.action==='rainbow';
+    const [tx,tz]=touch?unit(x,z,ax,az):[ax,az];
+    p.pending={action:c.action,ax:tx,az:tz,curve,power:limit(c.power??.72,0,1),ttl:.23,
+      sprint:sprint||rush,jockey,manual:!!c.manual,loft:c.loft==null?null:limit(c.loft,0,1)};
   }
 }
 
@@ -3812,18 +3825,21 @@ function possess(s,index){
 }
 
 function strike(s,i,action,ax,az,power){
-  const p=s.players[i],b=s.ball;
+  const p=s.players[i],b=s.ball,a=p.pending;
   let speed=10+power*15,up=1.1+power*2.15;
-  if(action==='pass'){
+  if(action==='kick'&&a.loft!=null){
+    // Trade pace for height. A level hit rolls from first contact.
+    up=a.loft*(3.5+6.5*power);speed*=1-.24*a.loft*a.loft;
+  }else if(action==='pass'){
     // Lead a team-mate in the requested cone. Empty space still permits a
     // through ball, including when the receiver starts behind the passer.
     let best=.54;
-    speed=9.5+power*4;up=.52;
-    for(const mate of s.players){
-      if(mate.team!==p.team||mate===p)continue;
+    speed=9.5+power*4;up=a.manual?0:.52;
+    if(!a.manual)for(const mate of s.players){
+      if(mate.team!==p.team||mate===p||a.receiver!=null&&s.players[a.receiver]!==mate)continue;
       const dx=mate.x-b.x,dz=mate.z-b.z,d=length(dx,dz);
       if(d<1)continue;
-      const score=(dx*p.pending.ax+dz*p.pending.az)/d-d*.007;
+      const score=(dx*a.ax+dz*a.az)/d-d*.007;
       if(score<=best)continue;
       best=score;speed=limit(4.5+.62*d,6.8,17);
       const t=Math.min(.72,d/speed*.85);
@@ -3832,7 +3848,7 @@ function strike(s,i,action,ax,az,power){
   }else if(action==='chip'){
     speed=7+power*8.5;up=5.2+power*3.7;
   }else if(action==='tackle'){
-    speed=5.9;up=.95;
+    speed=p.poke?4.4:5.9;up=p.poke ? .35 : .95;
   }else if(action==='header'){
     speed=power?13.8+6.2*power:8.4;up=power?-2.65:-.75;
     p.header=.3;
@@ -3842,12 +3858,32 @@ function strike(s,i,action,ax,az,power){
   const bend=p.pending?.curve||0;
   const natural=cross*.48+((b.x-p.x)*az-(b.z-p.z)*ax)*1.4;
   // Positive input bends right relative to the shot, in either half.
-  b.spin=action==='kick'?limit(natural*(1-Math.abs(bend))-bend*7,-7,7):
+  // A controlled, half-power strike gives the most spin.
+  const spin=7-4.5*(power-.5)**2;
+  b.spin=action==='kick'?limit(natural*(1-Math.abs(bend))-bend*spin,-7,7):
     action==='chip'?-bend*3.1:0;
   b.lock=action==='tackle'?.11:.24;
   p.ax=ax;p.az=az;p.pending=null;
   if(action!=='tackle'){p.kick=.26;p.cooldown=.24}
   possess(s,null);s.last=i;
+}
+
+// A touch sends the ball into space. The player has to run onto it and
+// opponents are free to take it, even while the touching foot recovers.
+function takeTouch(s,i,ax,az,speed,up=0){
+  const p=s.players[i],b=s.ball;
+  b.vx=ax*speed;b.vz=az*speed;b.vy=up;b.spin=0;b.lock=.16;
+  p.touch=.16;possess(s,null);s.last=i;
+}
+
+function carryBall(s,p){
+  Object.assign(s.ball,{x:p.x+p.ax*.44,y:1.12,z:limit(p.z+p.az*.44,-endLine+R,endLine-R),
+    vx:0,vy:0,vz:0,spin:0,lock:0});
+}
+
+function dropBall(s,p){
+  p.hold=0;p.pickupCooldown=1.25;p.pending=null;
+  takeTouch(s,s.owner,p.ax,p.az,1.7);
 }
 
 // One player pursues the predicted intercept. Other players open passing
@@ -3868,7 +3904,7 @@ function bot(s,i,chaser){
   const p=s.players[i],b=s.ball,dir=attack(p.team),base=i<3?0:3;
   const goalie=i===base+2,own=s.players[s.owner]?.team===p.team;
   const t=s.time,dist=length(b.x-p.x,b.z-p.z);
-  let x,z,ax=b.x-p.x,az=b.z-p.z,action='',power=.7,sprint=false;
+  let x,z,ax=b.x-p.x,az=b.z-p.z,action='',power=.7,sprint=false,receiver=null;
   if(s.owner===i){
     const range=endLine-dir*p.z;
     const far=s.players[base===0?5:2];
@@ -3880,7 +3916,16 @@ function bot(s,i,chaser){
     for(const q of s.players)if(q.team!==p.team)
       pressure=Math.min(pressure,length(q.x-p.x,q.z-p.z));
     const mate=s.players[base+(i===base?1:0)];
-    if(s.ownerTime>.18&&range<10.6&&Math.abs(p.x)<7.7){
+    let nearest=14;
+    for(let j=base;j<base+3;j++){
+      const q=s.players[j];
+      if(!q.human||!q.call)continue;
+      const d=length(q.x-b.x,q.z-b.z);
+      if(d>1&&d<nearest){nearest=d;receiver=j}
+    }
+    if(s.ownerTime>.12&&receiver!==null){
+      const q=s.players[receiver];action='pass';ax=q.x-b.x;az=q.z-b.z;
+    }else if(s.ownerTime>.18&&range<10.6&&Math.abs(p.x)<7.7){
       action='kick';power=.71+.18*Math.sin(t*3)**2;
     }else if(s.ownerTime>.2&&(goalie||pressure<2.4)&&dir*(mate.z-p.z)>-.5){
       action='pass';ax=mate.x-b.x;az=mate.z-b.z;
@@ -3905,38 +3950,73 @@ function bot(s,i,chaser){
   x=limit(x,-9.12,9.12);z=limit(z,-14.62,14.62);
   const dx=x-p.x,dz=z-p.z,d=Math.max(.88,length(dx,dz));
   [ax,az]=unit(ax,az,0,dir);
-  if(action&&!p.pending&&p.cooldown<=0)p.pending={action,power,ax,az,ttl:.1};
+  if(action&&!p.pending&&p.cooldown<=0)p.pending={action,power,ax,az,receiver,ttl:.1};
   return {x:dx/d,z:dz/d,ax,az,sprint};
 }
 
-function movePlayer(p,c,i,b){
-  p.dive=Math.max(0,(p.dive||0)-H);
+function spend(p,cost){
+  if(p.exhausted||p.stamina<cost)return false;
+  p.stamina-=cost;
+  return true;
+}
+
+function movePlayer(p,c,i,b,carrying){
+  // Stored live pitches may predate these timers and the stamina bar.
+  p.stamina??=1;p.hold??=0;
+  for(const name of ['kick','tackle','skill','header','stun','cooldown','touch','dive','save',
+    'poke','pokeCooldown','slideCooldown','dash','roulette','call','pickupCooldown'])
+    p[name]=Math.max(0,(p[name]||0)-H);
   if(!p.dive)p.diveX=0;
-  for(const name of ['kick','tackle','skill','header','stun','cooldown','touch'])p[name]=Math.max(0,p[name]-H);
+  const dir=attack(p.team),keeper=keeperInArea(p,i);
+  const jockey=c?.jockey;
   const a=p.pending;
   if(a){
     a.ttl-=H;
-    if(a.ttl<0)p.pending=null;
+    if(a.ttl<0||p.hold&&a.action!=='pickup'&&!isKick(a.action))p.pending=null;
     else if(p.cooldown<=0&&p.stun<=0&&p.y===0){
       if(a.action==='jump'){
-        p.vy=5.05;p.pending=null;
-      }else if(a.action==='tackle'){
-        p.cooldown=.94;p.pending=null;p.poked=false;
-        const dir=attack(p.team);
+        p.pending=null;p.poke=0;
+        if(!a.jockey){
+          p.vy=5.05;
+        }else if(keeper){
+          p.save=.36;p.cooldown=.68;p.poked=false;
+          p.ax=0;p.az=dir;p.vx*=.3;p.vz=dir*3.2;
+        }else if(spend(p,a.sprint ? .25 : .2)){
+          p.dash=.22;p.cooldown=.46;
+          const [dx,dz]=unit(c?.x||0,c?.z||0,a.ax,a.az);
+          p.vx=dx*10.1;p.vz=dz*10.1;p.ax=a.ax;p.az=a.az;
+        }
+      }else if(a.action==='poke'){
+        p.pending=null;
+        if(!p.pokeCooldown){
+          p.poke=.17;p.pokeCooldown=2.5;p.poked=false;p.ax=a.ax;p.az=a.az;
+        }
+      }else if(a.action==='tackle'||a.action==='dive'){
+        p.pending=null;
         // Only the number one in their own painted area may dive. A
         // lateral movement wins over aim; standing still tracks the shot.
-        if(i%3===2&&Math.abs(p.x)<=5.42&&-dir*p.z>=10.2){
-          const side=Math.abs(c.x)>.12?c.x:Math.abs(a.ax)>.2?a.ax:b.x+.12*b.vx-p.x;
-          p.dive=.42;p.diveX=Math.sign(side)||-dir;
+        if(keeper){
+          const side=Math.abs(c?.x)>.12?c.x:Math.abs(a.ax)>.2?a.ax:b.x+.12*b.vx-p.x;
+          p.cooldown=.94;p.poke=0;p.poked=false;p.dive=.42;p.diveX=Math.sign(side)||-dir;
           p.vx=p.diveX*7.5;p.vy=1.8;p.vz=dir*1.35;p.ax=0;p.az=dir;
-        }else{
+        }else if(a.action==='tackle'&&(!p.human||!p.slideCooldown)){
+          p.cooldown=.94;p.poke=0;p.poked=false;
+          if(p.human)p.slideCooldown=6;
           p.tackle=.31;p.vx=a.ax*8.6;p.vz=a.az*8.6;p.ax=a.ax;p.az=a.az;
         }
-      }else if(a.action==='skill'){
-        const side=Math.sign(a.curve)||Math.sign(c.z*a.ax-c.x*a.az)||1;
-        p.skill=.275;p.cooldown=.66;p.pending=null;
-        p.vx=a.ax*4.6-a.az*side*7.3;p.vz=a.az*4.6+a.ax*side*7.3;
-        p.ax=a.ax;p.az=a.az;
+      }else if(a.action==='fake'){
+        p.kick=.23;p.pending=null;
+      }else if(a.action==='roulette'||a.action==='skill'){
+        const spin=a.action==='roulette';
+        p.pending=null;
+        if(!spin||spend(p,.23)){
+          const side=Math.sign(a.curve)||Math.sign(c.z*a.ax-c.x*a.az)||1;
+          const forward=spin?7:4.6,lateral=side*(spin?4:7.3);
+          if(spin){p.roulette=.5;p.cooldown=.7;p.turn=side}
+          else {p.skill=.275;p.cooldown=.66}
+          p.vx=a.ax*forward-a.az*lateral;p.vz=a.az*forward+a.ax*lateral;
+          p.ax=a.ax;p.az=a.az;p.poke=0;
+        }
       }
     }
   }
@@ -3944,15 +4024,33 @@ function movePlayer(p,c,i,b){
     p.vy-=13.2*H;p.y+=p.vy*H;
     if(p.y<=0)p.y=p.vy=0;
   }
-  if(!p.tackle&&!p.skill&&!p.dive&&p.stun<=0){
-    if(c){p.ax=c.ax;p.az=c.az}
-    const speed=c?.sprint?7.35:5.24;
+  const free=!p.tackle&&!p.skill&&!p.dive&&!p.save&&!p.dash&&!p.roulette&&p.stun<=0;
+  const running=free&&!jockey&&!p.hold&&!p.exhausted&&(c?.rush||c?.sprint)&&(c.x||c.z);
+  p.rushing=!!(running&&c.rush);
+  if(p.human){
+    const drain=p.rushing ? (carrying ? .39 : .31) : (carrying ? .16 : .13);
+    const recovery=p.dash||p.roulette ? 0 : (c?.x||c?.z) ? .14 : .23;
+    p.stamina=limit(p.stamina+(running?-drain:recovery)*H,0,1);
+    if(!p.stamina)p.exhausted=true;
+    if(p.stamina>=.24)p.exhausted=false;
+  }
+  if(free){
+    if(!p.poke&&c){
+      if(jockey&&!carrying)[p.ax,p.az]=unit(b.x-p.x,b.z-p.z,c.ax,c.az);
+      else {p.ax=c.ax;p.az=c.az}
+    }
+    const speed=jockey?3.35:p.rushing?8.7:running?7.35:5.24;
     const dx=(c?.x||0)*speed-p.vx,dz=(c?.z||0)*speed-p.vz;
     const accel=p.y>0?8:c?.x||c?.z?24:32;
     const k=Math.min(1,accel*H/Math.max(1e-6,length(dx,dz)));
     p.vx+=dx*k;p.vz+=dz*k;
   }else{
-    const drag=p.dive?1-3.3*H:p.skill?1-2*H:p.tackle?1-2.8*H:1-8*H;
+    if(p.roulette){
+      const turn=p.turn*4*Math.PI*H,x=p.ax;
+      p.ax=x*Math.cos(turn)-p.az*Math.sin(turn);
+      p.az=p.az*Math.cos(turn)+x*Math.sin(turn);
+    }
+    const drag=p.dive||p.save?1-3.3*H:p.skill||p.dash?1-2*H:p.roulette?1-H:p.tackle?1-2.8*H:1-8*H;
     p.vx*=drag;p.vz*=drag;
   }
   p.x+=p.vx*H;p.z+=p.vz*H;
@@ -3982,6 +4080,17 @@ function separate(players){
 function contact(s){
   const b=s.ball,players=s.players;
   let owner=players[s.owner];
+  if(owner?.hold){
+    const a=owner.pending;
+    carryBall(s,owner);
+    if((owner.hold-=H)<=0||!keeperInArea(owner,s.owner)||a?.action==='pickup'){
+      dropBall(s,owner);
+    }else if(isKick(a?.action)){
+      owner.hold=0;owner.pickupCooldown=1.25;
+      strike(s,s.owner,a.action,a.ax,a.az,a.power);
+    }
+    return;
+  }
   if(owner&&(owner.y>.2||b.y>.6||length(b.x-owner.x,b.z-owner.z)>1.18)){
     possess(s,null);owner=null;
   }
@@ -3989,33 +4098,50 @@ function contact(s){
   for(let i=0;i<players.length;i++){
     const p=players[i],dx=b.x-p.x,dz=b.z-p.z;
     if(Math.abs(dx)>1.48||Math.abs(dz)>1.26||p.stun>0||b.lock>0&&s.last===i)continue;
-    if(p.dive&&!p.poked){
+    if((p.dive||p.save)&&!p.poked){
       // Reach is a one-sided capsule from the torso to the extended gloves.
-      // Deflect back towards the pitch once, with power from the incoming shot.
-      const dir=attack(p.team),side=dx*p.diveX;
-      const reach=.98*Math.sin(Math.PI*p.dive/.42);
+      // A short save spreads both hands and stays in front of goal.
+      const dir=attack(p.team),hand=p.save?Math.sign(dx):p.diveX,side=dx*hand;
+      const reach=p.save ? .38 : .98*Math.sin(Math.PI*p.dive/.42);
       const gap=side-limit(side,0,reach);
       if(b.y<1.82+p.y&&dz*dir>-.25&&length(gap,dz*dir-.15)<.49){
         const speed=length(b.vx,b.vz);
-        b.vx=p.diveX*limit(speed*.42,2.6,9.2);
+        b.vx=hand*limit(speed*.42,2.6,9.2);
         b.vz=dir*limit(speed*.56,4.7,13);b.vy=1.8+speed*.07;
-        b.spin=-p.diveX*.7;b.lock=.24;p.poked=true;
+        b.spin=-hand*.7;b.lock=.24;p.poked=true;
         possess(s,null);s.last=i;return;
       }
     }
     const d=length(dx,dz),height=b.y-p.y;
     const approach=d?(dx*p.ax+dz*p.az)/d:1;
-    if(!p.poked&&p.tackle>.065&&d<1.13&&height<.67&&approach>-.1&&!(owner?.skill>.13)){
+    const challenge=p.poke?d<.99&&approach>.18:p.tackle>.065&&d<1.13&&approach>-.1;
+    if(!p.poked&&challenge&&height<.67&&!(owner?.skill>.13)){
       p.poked=true;
-      if(owner&&owner!==p&&owner.team!==p.team)owner.stun=.22;
+      if(owner&&owner!==p&&owner.team!==p.team)owner.stun=p.poke ? .08 : .22;
       strike(s,i,'tackle',p.ax,p.az,0);return;
     }
     const a=p.pending;
+    if(a?.action==='pickup'&&keeperInArea(p,i)&&!p.pickupCooldown&&p.y===0&&!p.cooldown&&
+      (!owner||owner===p)&&d<1.02&&height<1.7&&length(b.vx,b.vz)<11){
+      p.pending=null;p.hold=6;p.poke=0;possess(s,i);carryBall(s,p);return;
+    }
+    if((a?.action==='dribble'||a?.action==='rainbow')&&!p.cooldown&&p.y===0&&
+      height<.8&&d<1&&(!owner||owner===p||d<.68)){
+      p.pending=null;
+      if(a.action==='rainbow'){
+        if(!spend(p,a.sprint ? .46 : .34))continue;
+        takeTouch(s,i,a.ax,a.az,3.5+1.7*a.power,5.25+2.2*a.power);
+        p.kick=.26;p.cooldown=.28;
+      }else{
+        takeTouch(s,i,a.ax,a.az,a.sprint&&!p.exhausted?8.4:4.5);
+      }
+      return;
+    }
     if(a?.action==='kick'&&p.y>.075&&p.cooldown<=0&&d<1.04&&height>.86&&height<2.15){
       strike(s,i,'header',a.ax,a.az,Math.max(.1,a.power));return;
     }
     if(a&&p.cooldown<=0&&d<1.17&&height<=1.1&&height>-.2&&
-      (a.action==='kick'||a.action==='pass'||a.action==='chip')&&
+      isKick(a.action)&&
       (!owner||owner===p||d<.55)){
       strike(s,i,a.action,a.ax,a.az,a.power);return;
     }
@@ -4034,12 +4160,17 @@ function contact(s){
     // A dribble is a sequence of soft foot contacts. The ball keeps its
     // velocity through an abrupt turn, and can escape the player's reach.
     s.ownerTime+=H;
+    if(owner.rushing){
+      const [tx,tz]=unit(owner.input.x,owner.input.z);
+      takeTouch(s,s.owner,tx,tz,9.55);return;
+    }
+    const close=owner.input?.jockey&&!owner.roulette&&!owner.skill;
     const speed=length(owner.vx,owner.vz);
-    const [ex,ez]=speed>.95?unit(owner.vx,owner.vz):[owner.ax,owner.az];
-    const reach=.49+speed*.023+.055*Math.sin(2*owner.step);
+    const [ex,ez]=!close&&speed>.95?unit(owner.vx,owner.vz):[owner.ax,owner.az];
+    const reach=close ? .43 : .49+speed*.023+.055*Math.sin(2*owner.step);
     const dx=owner.vx+(owner.x+ex*reach-b.x)*12-b.vx;
     const dz=owner.vz+(owner.z+ez*reach-b.z)*12-b.vz;
-    const f=Math.min(1,(owner.skill?82:42)*H/Math.max(.001,length(dx,dz)));
+    const f=Math.min(1,(owner.skill||owner.roulette||close?82:42)*H/Math.max(.001,length(dx,dz)));
     b.vx+=dx*f;b.vz+=dz*f;b.vy*=.8;b.spin*=.94;
   }
   // Deflect loose balls off shins and bodies, including defensive blocks.
@@ -4047,12 +4178,13 @@ function contact(s){
     const p=players[i];
     if(p===owner||p.stun>0||s.last===i&&b.lock>0||b.y<p.y||b.y>p.y+1.79)continue;
     const dx=b.x-p.x,dz=b.z-p.z;
-    if(Math.abs(dx)>.47||Math.abs(dz)>.47)continue;
+    const radius=p.input?.jockey&&p.y===0&&b.y<1.1 ? .59 : .44;
+    if(Math.abs(dx)>radius||Math.abs(dz)>radius)continue;
     const d=length(dx,dz);
-    if(d>=.44)continue;
+    if(d>=radius)continue;
     const nx=d?dx/d:p.ax,nz=d?dz/d:p.az;
     const v=(b.vx-p.vx)*nx+(b.vz-p.vz)*nz;
-    b.x=p.x+nx*.44;b.z=p.z+nz*.44;
+    b.x=p.x+nx*radius;b.z=p.z+nz*radius;
     if(v<0){
       b.vx-=1.45*v*nx;b.vz-=1.45*v*nz;
       possess(s,null);s.last=i;b.lock=.045;
@@ -4119,7 +4251,10 @@ function step(s){
     s.timer=Math.max(0,s.timer-H);
     if(s.phase==='goal'){
       ballStep(s);
-      for(const p of s.players){p.vx*=.92;p.vz*=.92;p.y*=.9;p.vy=0;p.kick=p.tackle=p.skill=p.header=p.dive=p.diveX=0}
+      for(const p of s.players){
+        p.vx*=.92;p.vz*=.92;p.y*=.9;p.vy=0;p.call=Math.max(0,(p.call||0)-H);
+        p.kick=p.tackle=p.skill=p.header=p.dive=p.diveX=p.save=p.poke=p.dash=p.roulette=0;
+      }
       if(!s.timer)kickoff(s,opposite(s.goal));
     }else if(!s.timer)s.phase='play';
     return;
@@ -4128,10 +4263,11 @@ function step(s){
   for(let i=0;i<6;i++){
     const p=s.players[i];
     if(p.human&&p.input&&(p.age+=H)>.55)p.input=null;
-    movePlayer(p,p.human?p.input:bot(s,i,i<3?red:blue),i,s.ball);
+    movePlayer(p,p.human?p.input:bot(s,i,i<3?red:blue),i,s.ball,s.owner===i);
   }
   separate(s.players);
-  contact(s);ballStep(s);
+  contact(s);
+  if(!s.players[s.owner]?.hold)ballStep(s);
 }
 
 // inputs is a sparse array keyed by player index. Omitted players keep
@@ -4164,11 +4300,14 @@ function validSoccer(payload){
   if(role!==undefined&&role!=='keeper'&&role!=='outfield')return false;
   if(input===undefined)return true;
   if(!input||typeof input!=='object'||Array.isArray(input))return false;
-  const {x=0,z=0,ax=0,az=0,action:move='',sprint=false,power=.72,curve=0,seq=0}=input;
+  const {x=0,z=0,ax=0,az=0,action:move='',sprint=false,jockey=false,rush=false,
+    manual=false,loft=0,power=.72,curve=0,seq=0}=input;
   return [x,z,ax,az].every(n=>Number.isFinite(n)&&Math.abs(n)<=1.00001)&&
-    typeof sprint==='boolean'&&Number.isFinite(power)&&power>=0&&power<=1&&
+    [sprint,jockey,rush,manual].every(n=>typeof n==='boolean')&&
+    [power,loft].every(n=>Number.isFinite(n)&&n>=0&&n<=1)&&
     Number.isFinite(curve)&&Math.abs(curve)<=1&&
-    ['','kick','pass','chip','jump','tackle','skill'].includes(move)&&
+    ['','kick','pass','chip','jump','tackle','skill','poke','dribble','rainbow','call',
+      'dive','pickup','fake','roulette'].includes(move)&&
     Number.isSafeInteger(seq)&&seq>=(move?1:0);
 }
 
@@ -4239,6 +4378,7 @@ async function soccerSync(db,request){
       // Stops, turns and movement remain responsive, even during a dribble.
       const p=state.players[index];
       const idle=!input.x&&!input.z&&!p.input?.x&&!p.input?.z&&
+        !input.jockey&&!p.input?.jockey&&!input.rush&&!p.input?.rush&&
         Math.abs((input.ax??p.ax)-p.ax)<.02&&Math.abs((input.az??p.az)-p.az)<.02;
       if(age>=(newAction?30:idle?600:95)){
         dirty=accept=true;seats[index].seen=now;
