@@ -7,11 +7,11 @@
   <meta name="description" content="Step inside DonLogan’s Film Room and explore his collection of 4K and Blu-ray editions.">
   <title>DonLogan’s Film Room</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='9' fill='%23102725'/%3E%3Cg opacity='.94'%3E%3Ccircle cx='10' cy='18' r='5' fill='%23ff9144'/%3E%3Ccircle cx='18' cy='18' r='5' fill='%2344cc7b'/%3E%3Ccircle cx='26' cy='18' r='5' fill='%2354baf9'/%3E%3C/g%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./room.css?v=09928aa912d0">
-  <link rel="stylesheet" href="./extra.css?v=09928aa912d0">
+  <link rel="stylesheet" href="./room.css?v=ece37fbba9cb">
+  <link rel="stylesheet" href="./extra.css?v=ece37fbba9cb">
   <link rel="stylesheet" href="./arrange.css">
-<link rel="stylesheet" href="./trip.css?v=09928aa912d0">
-<link rel="stylesheet" href="./chess.css?v=09928aa912d0">
+<link rel="stylesheet" href="./trip.css?v=ece37fbba9cb">
+<link rel="stylesheet" href="./chess.css?v=ece37fbba9cb">
   <link rel="stylesheet" href="./cinema.css">
 </head>
 <body>
@@ -33,7 +33,7 @@
     <symbol id="tune" viewBox="0 0 24 24"><path d="M3 5h5m5 0h8M3 12h10m5 0h3M3 19h3m5 0h10"/><circle cx="10.5" cy="5" r="2.1"/><circle cx="15.5" cy="12" r="2.1"/><circle cx="8.5" cy="19" r="2.1"/></symbol>
     <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></symbol>
   </svg>
-  <canvas id="view" aria-label="Three-dimensional film room. Use the collection browser to select a case by name." tabindex="0"></canvas>
+  <canvas id="view" aria-label="Explore Cinema Row and DonLogan’s Film Room. Press H to go home, then slash to browse films." tabindex="0"></canvas>
   <div id="shade"></div>
   <header>
     <div id="identity">
@@ -44,7 +44,7 @@
       <button id="openLibrary" title="Browse collection (/)"><svg><use href="#search"/></svg><span>Collection</span></button>
       <button id="tvButton" title="Screening room" aria-label="Screening room"><svg><use href="#television"/></svg><span>TV</span></button>
       <button id="openSeats" class="icon" title="Choose a seat" aria-label="Choose a seat" aria-haspopup="dialog"><svg><use href="#sofaIcon"/></svg><span>Seats</span></button>
-      <button id="homeView" class="icon" aria-label="Return to entrance" title="Return to entrance (H)"><svg><use href="#home"/></svg></button>
+      <button id="homeView" class="icon" aria-label="Return to the film room" title="Return to the film room (H)"><svg><use href="#home"/></svg></button>
       <button id="openSettings" class="icon" aria-label="Graphics and controls" aria-keyshortcuts="Z" title="Graphics &amp; controls (Z)"><svg><use href="#tune"/></svg></button>
       <button id="openHelp" class="icon" aria-label="How to explore" title="How to explore (?)"><svg><use href="#help"/></svg></button>
     </div>
@@ -54,7 +54,7 @@
   <div id="loading" role="status">
     <div class="mark"><i></i><i></i><i></i></div>
     <h2>DonLogan’s Film Room</h2>
-    <div id="loadingText">Opening the room…</div>
+    <div id="loadingText">Opening the gallery…</div>
     <progress max="1" value="0"></progress>
     <noscript>Enable JavaScript to enter the room.</noscript>
   </div>
@@ -261,10 +261,13 @@
     <p>Press Q for first-person mouse look. Move right to look right and up to look up. Look at a case, the TV or the floor and click. Press Q again or Esc to free the pointer.</p>
     <p>For a quick look, hold the right mouse button and release it when you're done. Press Z to change sensitivity or invert either mouse axis.</p>
     <h3>A night at Dink Donk</h3>
-    <p>From the street, choose Chess club or walk through the green door to the right of the cinema. Tap a board or press E to play, practice or watch. Select a framed poster to play its puzzle. An invite links directly to the selected table. <a href="./chess-art/credits.txt" target="_blank" rel="noopener">Poster credits</a></p>
-    <p>Choose Cinema or press R to see the door to the right of the bar. Tap a door or press E to open it and walk through. Use the direction buttons for a guided walk or steer with WASD or the stick. Walk back the same way or press H to go home.</p>
+    <p>You arrive outside the apartments, facing Cinema Row. Select Apartments to go upstairs or use the home button to enter the film room. Tap a door or press E to open it and walk through. Use the direction buttons for a guided walk or steer with WASD or the stick. Walk back the same way or press H to go home.</p>
     <p>At the counter, tap or press E for free popcorn and a drink. Each red door leads to its own screen. Choose a film from your device or play a clip. Tap a seat or use the seating chart. Move to stand up.</p>
     <p>Use T to choose a film, C for seats, K to pause or play and M for sound. When you’re seated, the controls fade during playback. Tap or move the mouse to bring them back. Open movie files to pick one or more movies that stay on this device until you reload. For the widest compatibility, use H.264 video and AAC sound in an MP4.</p>
+    <h3>Dink Donk Chess Club</h3>
+    <p>Choose Chess club or walk through the green door to the right of the cinema. Tap a board or press E to play, practice or watch. Invite a friend copies a link to your table. Choose Puzzles for a random checkmate challenge. <a href="./chess-art/credits.txt" target="_blank" rel="noopener">Poster credits</a></p>
+    <p>Captured pieces appear beside the player who took them. A +1 means that player is ahead by a pawn’s value. Knights and bishops count for 3, rooks for 5 and queens for 9. Puzzles show the difference in pieces between sides.</p>
+    <h3>In the film room</h3>
       <p>The cinema is outside the windows to the left of the TV. Walk closer to see the street below, or press V to stand by the glass.</p>
       <p>Press R to face the back bar and click the brass placard for DonLogan’s Letterboxd.</p>
       <button id="toBar">Visit the back bar</button>
@@ -295,6 +298,6 @@
       document.querySelector('progress').hidden=true;
     }
   </script>
-  <script type="module" src="./room.js?v=09928aa912d0"></script>
+  <script type="module" src="./room.js?v=ece37fbba9cb"></script>
 </body>
 </html>

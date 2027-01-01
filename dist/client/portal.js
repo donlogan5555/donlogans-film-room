@@ -1,6 +1,6 @@
 import {addHoppers} from './hoppers.js';
-import {addDistrict} from './district.js?v=09928aa912d0';
-import {boulevard} from './boulevard.js?v=09928aa912d0';
+import {addDistrict} from './district.js?v=ece37fbba9cb';
+import {boulevard} from './boulevard.js?v=ece37fbba9cb';
 import {addTraffic} from './night-traffic.js';
 import {addPedestrians} from './pedestrians.js';
 
@@ -163,7 +163,7 @@ export function createPortal({T,eye,scene,renderer,glass,still,redraw}){
   // here only controls shading, the silhouettes are actual Blender triangles.
   let pending;
   const ensure=()=>pending??=Promise.all(['block.bin','cinema-depth.bin'].map(async file=>{
-    const r=await fetch('./'+file);
+    const r=await fetch('./'+file,{signal:AbortSignal.timeout?.(20000)});
     if(!r.ok)throw Error(file);return r.arrayBuffer();
   })).then(([block,b])=>{
     if(b.byteLength!==cols*rows*4)throw Error('Depth grid size');

@@ -11,16 +11,6 @@ export function createChessRoom(T,redraw=()=>{},clubName='Chess Club',art={}){
   const tables=[1.35,-2.5].flatMap(z=>[-1.9,1.9].map(x=>({
     x,z,stand:{x,z:z+1.1},yaw:0
   })));
-  // Playable art on the four wall prints and two halves of the scorecard.
-  const posters=[];
-  for(const side of sides){
-    for(const end of sides){
-      const i=(side===1?2:0)+(end===1?1:0);
-      posters.push({x:side*4.855,y:2.49,z:end*3.8,w:.06,h:2.628,d:2.102,
-        exercise:[1,2,3,0][i],label:['Alien Gambit','Sacrifice the rook','Fork or mate?','Six moves · xQc'][i]});
-    }
-    posters.push({x:side*3.24,y:2.56,z:5.839,w:2.153,h:2.153,d:.06,exercise:0,label:'Six moves · xQc'});
-  }
   const furniture=[];
   function footprint(x,z,w,d){furniture.push([x-w/2,x+w/2,z-d/2,z+d/2])}
   for(const {x,z} of tables){
@@ -46,7 +36,7 @@ export function createChessRoom(T,redraw=()=>{},clubName='Chess Club',art={}){
   const pieces=chessmen(T);
   const {step,plates}=interior(T,scene,clubName,tables,pieces,redraw,art);
   const updateTable=installBoards(T,scene,tables,pieces,plates,redraw);
-  return {scene,doors,tables,posters,clear,furniture,waypoints,eyeHeight:1.7,height:()=>0,step,updateTable};
+  return {scene,doors,tables,clear,furniture,waypoints,eyeHeight:1.7,height:()=>0,step,updateTable};
 }
 
 // Profiles are in square widths. The same turned pieces also stand either

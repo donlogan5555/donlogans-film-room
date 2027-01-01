@@ -1,6 +1,6 @@
-import {Chess} from './chess-rules.js?v=09928aa912d0';
-import {icon,pieces} from './chess-pieces.js?v=09928aa912d0';
-import {exercises} from './chess-practice.js?v=09928aa912d0';
+import {Chess} from './chess-rules.js?v=ece37fbba9cb';
+import {icon,pieces} from './chess-pieces.js?v=ece37fbba9cb';
+import {exercises,createPuzzlePicker} from './chess-practice.js?v=ece37fbba9cb';
 
 const color=c=>c==='w'?'White':'Black',other=c=>c==='w'?'b':'w';
 const esc=s=>String(s).replace(/[&<>"]/g,t=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[t]));
@@ -10,6 +10,47 @@ const btn=(id,text,strong=false)=>`<button type="button" data-do="${id}" class="
 const row=(...b)=>'<div class="cc-row">'+b.join('')+'</div>';
 const note=s=>'<p>'+s+'</p>';
 const modeNames={live:'Live',solo:'Computer',study:'Puzzles',ranks:'Ratings'};
+
+// Count what is actually on the board, even for spectators joining mid-game.
+// Promotions change the inventory without counting as a captured pawn.
+const value={p:1,n:3,b:3,r:5,q:9};
+export function material(board,moves,puzzle=false){
+  const stock={p:8,n:2,b:2,r:2,q:1};
+  const lost={w:{...stock},b:{...stock}};
+  let balance=0;
+  for(const p of board.flat()){
+    if(!p||p.type==='k')continue;
+    balance+=(p.color==='w'?1:-1)*value[p.type];
+    lost[p.color][p.type]--;
+  }
+  if(puzzle){
+    // No history before a puzzle's starting position. Show only the imbalance.
+    for(const type of Object.keys(value)){
+      const delta=lost.w[type]-lost.b[type];
+      lost.w[type]=Math.max(0,delta);
+      lost.b[type]=Math.max(0,-delta);
+    }
+  }else{
+    moves.forEach((m,i)=>{
+      if(!m.promotion)return;
+      const side=lost[i%2?'b':'w'];
+      side.p--;side[m.promotion]++;
+    });
+  }
+  return {w:{icons:lost.b,lead:Math.max(0,balance)},b:{icons:lost.w,lead:Math.max(0,-balance)}};
+}
+function materialRow(side,{icons,lead},puzzle){
+  const groups=[],labels=[];
+  for(const [type,count] of Object.entries(icons)){
+    if(count<=0)continue;
+    groups.push('<span class="cc-stack">'+icon(type,other(side)).repeat(count)+'</span>');
+    labels.push(count+' '+pieces[type]+(count===1?'':'s'));
+  }
+  if(!groups.length&&!lead)return '';
+  const label=[labels.length?(puzzle?'Extra pieces · ':'Captured · ')+labels.join(', '):'',
+    lead?color(side)+' leads by '+lead+' material point'+(lead===1?'':'s'):''].filter(Boolean).join('. ');
+  return `<div class="cc-material" role="img" aria-label="${label}" title="${label}">${groups.join('')}${lead?'<b>+'+lead+'</b>':''}</div>`;
+}
 function guest(){
   const key='filmroom.chess.guest.v1',fresh=crypto.randomUUID();
   try{
@@ -52,7 +93,16 @@ export function createClub({name,update}){
   let active=false,poller,ticker,busy=false,loading=false,online=true,me,leaders=[],lastList=0;
   let worker,computer=null,level=2,human='w',soloActive=false,soloMinutes=0,soloStart,soloTimes,flag;
   let minutes=0,study=0,ply=0,hint=false,solved=new Set(),noticeTimer,movePending;
+  const drawPuzzle=createPuzzlePicker();
   const live=()=>cache.get(table);
+  // chess.js replays every move to produce verbose history. Share the result
+  // between the capture strip, board highlights and move list for this turn.
+  let replay;
+  function localMoves(){
+    const fen=game.fen();
+    if(replay?.game!==game||replay.fen!==fen)replay={game,fen,moves:game.history({verbose:true})};
+    return replay.moves;
+  }
   const mySide=()=>mode==='solo'?human:mode==='study'?exercises[study].fen.split(' ')[1]:live()?.you;
   const isPublic=()=>mode==='live'||mode==='ranks';
   const gtime=()=>performance.now();
@@ -134,7 +184,7 @@ export function createClub({name,update}){
     selection=drag=promotion=null;targets=[];ghost.hidden=true;promote.hidden=true;
   }
   function draw(){
-    const recent=movePending||(isPublic()?live()?.moves:game.history({verbose:true}))?.at(-1);
+    const recent=movePending||(isPublic()?live()?.moves:localMoves())?.at(-1);
     const check=game.inCheck(),arr=game.board().flat();let html='';
     for(let i=0;i<64;i++){
       const j=flipped?63-i:i,x=j%8,y=Math.floor(j/8),sq='abcdefgh'[x]+(8-y),p=arr[j];
@@ -208,7 +258,7 @@ export function createClub({name,update}){
       computer=setTimeout(()=>move(m),260);
     };
     try{
-      worker=new Worker(new URL('./chess-bot.js?v=09928aa912d0',import.meta.url),{type:'module'});
+      worker=new Worker(new URL('./chess-bot.js?v=ece37fbba9cb',import.meta.url),{type:'module'});
       worker.onmessage=e=>play(e.data);
       worker.onerror=()=>play(null);
       worker.postMessage({fen,level});
@@ -219,7 +269,7 @@ export function createClub({name,update}){
     if(mode==='live'){
       movePending=m;
       // Show a legal move immediately. The server confirms the new position.
-      game.move(m);draw();request('move',m).then(()=>{
+      game.move(m);draw();players();request('move',m).then(()=>{
         if(dialog.open&&mode==='live'&&live()){game=new Chess(live().fen);render()}
       });return;
     }
@@ -261,6 +311,10 @@ export function createClub({name,update}){
     }
   }
   function players(){
+    // A live board starts from the confirmed position and may include one
+    // local move while the server confirms it.
+    const moves=isPublic()?(live()?.moves||[]).concat(localMoves()):localMoves();
+    const tally=material(game.board(),moves,mode==='study');
     for(const [side,el] of [[flipped?'b':'w',$('#nearPlayer')],[flipped?'w':'b',$('#farPlayer')]]){
       const p=live()?.players[side],own=mySide()===side;
       const who=isPublic()?(p?esc(p.name)+(own?' · You':''):'Open seat'):
@@ -268,7 +322,8 @@ export function createClub({name,update}){
       const rating=p&&isPublic()?' · '+p.rating:'';
       const current=side===game.turn()&&(isPublic()?live()?.status==='playing':!flag&&!game.isGameOver());
       el.classList.toggle('turn',current);
-      el.innerHTML=icon('k',side)+`<div>${who}<small>${color(side)}${rating}</small></div><time data-color="${side}"></time>`;
+      el.innerHTML=icon('k',side)+`<div class="cc-identity"><span>${who}</span><small>${color(side)}${rating}</small></div>`+
+        materialRow(side,tally[side],mode==='study')+`<time data-color="${side}"></time>`;
     }
     refreshClocks();
   }
@@ -314,13 +369,16 @@ export function createClub({name,update}){
     let status=game.turn()===human?'Your move':'Computer thinking…';
     if(over)status=flag?color(other(flag))+' wins on time':game.isCheckmate()?color(other(game.turn()))+' wins · Mate':game.isStalemate()?'Stalemate':'Draw';
     else if(game.inCheck())status+=' · Check';
-    return [status,row(btn('restart','New game',!!over),game.history().length&&!flag?btn('undo','Take back'):''),history(game.history({verbose:true}))];
+    return [status,row(btn('restart','New game',!!over),localMoves().length&&!flag?btn('undo','Take back'):''),history(localMoves())];
   }
   function studyPanel(){
     const t=exercises[study],won=ply===t.line.length;
-    const select=`<select id="cc-exercise" aria-label="Choose puzzle">${exercises.map((p,i)=>`<option value="${i}" ${i===study?'selected':''}>${solved.has(i)?'✓ ':''}${p.name}</option>`).join('')}</select>`;
-    return [won?'Solved · '+solved.size+' / '+exercises.length:color(mySide())+' to play',select+note(won?t.lesson:hint?t.hint:t.goal)+
-      row(won?btn('next','Next puzzle',true):btn('hint','Hint'),btn('retry','Restart')),history(game.history({verbose:true}))];
+    const waiting=!won&&ply%2===1;
+    const goal=t.line.length-ply===1?'Find checkmate in one move.':'Find a forced mate in two moves.';
+    return [won?'Solved · '+solved.size+' / '+exercises.length:waiting?'Opponent’s reply…':color(mySide())+' to play',
+      note(won?'Checkmate.':waiting?'There’s just one legal reply.':goal+(hint?' '+t.hints[ply/2]:''))+
+      row(won||waiting?'':btn('hint',hint?'Hide hint':'Hint'),btn('retry','Restart'),btn('next',won?'Next puzzle':'Skip',true)),
+      history(localMoves())];
   }
   function ranksPanel(){
     const p=me;
@@ -343,8 +401,9 @@ export function createClub({name,update}){
     if(!drag)draw();players();updateScene(table);
   }
 
-  function switchTo(next){
+  function switchTo(next,retry=false){
     stopBot();resetPick();question=null;message('');mode=next;
+    if(mode==='study'&&!retry)study=drawPuzzle();
     flag=null;soloActive=false;soloTimes=null;hint=false;ply=0;
     game=mode==='study'?new Chess(exercises[study].fen):isPublic()&&live()?new Chess(live().fen):new Chess();
     flipped=mySide()==='b';render();
@@ -411,8 +470,7 @@ export function createClub({name,update}){
       return;
     }
     if(a==='hint'){hint=!hint;render();return}
-    if(a==='next')study=(study+1)%exercises.length;
-    if(a==='next'||a==='retry'){switchTo('study');return}
+    if(a==='next'||a==='retry'){switchTo('study',a==='retry');return}
     if(['offer','decline','accept','leave','rematch'].includes(a))request(a);
   }
   dialog.addEventListener('click',e=>action(e.target.closest('[data-do]')?.dataset.do));
@@ -424,7 +482,6 @@ export function createClub({name,update}){
       if(mode==='solo')soloMinutes=n;else minutes=n;
       render();
     }
-    if(e.target.id==='cc-exercise'){study=n;switchTo('study')}
   });
   return {
     active(v){
@@ -432,10 +489,10 @@ export function createClub({name,update}){
       active=v;if(active){lastList=0;poll()}
       else{if(dialog.open)leave();clearTimeout(poller)}
     },
-    open(n,exercise){
+    open(n){
       if(dialog.open||!active)return;
       table=n;dialog.showModal();
-      if(Number.isInteger(exercise)){study=exercise;switchTo('study')}else switchTo('live');
+      switchTo('live');
       ticker=setInterval(refreshClocks,200);
     }
   };

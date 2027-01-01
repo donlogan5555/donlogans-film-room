@@ -1,17 +1,17 @@
-import {createHops} from './jump.js?v=09928aa912d0';
-import {initCinema} from './cinema.js?v=09928aa912d0';
+import {createHops} from './jump.js?v=ece37fbba9cb';
+import {initCinema} from './cinema.js?v=ece37fbba9cb';
 import {films as programmes} from './disc-scenes.js';
-import {initLights} from './lights.js?v=09928aa912d0';
-import {initOutside} from './outside.js?v=09928aa912d0';
-import {fitOpening} from './portal.js?v=09928aa912d0';
-import {createStride} from './stride.js?v=09928aa912d0';
+import {initLights} from './lights.js?v=ece37fbba9cb';
+import {initOutside} from './outside.js?v=ece37fbba9cb';
+import {fitOpening} from './portal.js?v=ece37fbba9cb';
+import {createStride} from './stride.js?v=ece37fbba9cb';
 import {initReader} from './reader.js';
 import {initDisc,discView,seats} from './disc.js';
-import {initGuests} from './guests.js?v=09928aa912d0';
+import {initGuests} from './guests.js?v=ece37fbba9cb';
 import {createEditor} from './arrange.js';
 import {mountShelves} from './shelves.js';
-import {mountSign} from './collection-sign.js?v=09928aa912d0';
-import {createTrip} from './explore.js?v=09928aa912d0';
+import {mountSign} from './collection-sign.js?v=ece37fbba9cb';
+import {createTrip} from './explore.js?v=ece37fbba9cb';
 let trip,discPlayer,cinema,stepGuests,stepLights,stepOutside;
 import * as T from './vendor/three.module.min.js';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
@@ -532,16 +532,16 @@ async function start(){
   initReader({...shared,current:()=>current});
   discPlayer=initDisc({...shared,stage,closeup,holder,complete:finishDisc});
   trip=createTrip({...shared,releaseLook:()=>{lookRequest=null;setLook(false)},viewer,stepOutside,flash,clear,top:roomTop,faceBar,prepare(){resetMovement();leaveSeat();outline.visible=false;outline.userData.focus=null},halt(){hops.reset();stride.reset();pressed.clear();stopWalking()}});
+  el('loadingText').textContent='Opening Cinema Row…';
+  const chess=new URLSearchParams(location.search).get('chess');
+  if(chess==='club'||/^[1-4]$/.test(chess))trip.invite(chess==='club'?0:Number(chess));
+  else if(location.hash==='#bar')faceBar();
+  else if(location.hash!=='#tv')await trip.startStreet();
   stepGuests=initGuests({...shared,jumpSeq:()=>hops.count,locationInfo:()=>trip.locationInfo(),
     onTop:()=>!seated&&!seatMove&&trip.canJump&&trip.locationInfo().top?.(eye.position.x,eye.position.z)!=null});
 
   document.querySelector('progress').value=1;
   mode='walk'; el('explore').hidden=false;
-  // Older links to the glass also enter facing the TV. Only deliberate
-  // movement or an in-room shortcut should take a guest to the window.
-  if(location.hash==='#bar')faceBar();
-  const chess=new URLSearchParams(location.search).get('chess');
-  if(chess==='club'||/^[1-4]$/.test(chess))trip.invite(chess==='club'?0:Number(chess));
   tick(performance.now());
   requestAnimationFrame(()=>{
     el('loading').style.pointerEvents='none';
@@ -1276,7 +1276,7 @@ function showLookPrompt(){
   if(lookPromptDone||!matchMedia('(pointer:fine)').matches||looking())return;
   const modal=document.querySelector('dialog[open]');
   if(modal){modal.addEventListener('close',showLookPrompt,{once:true});return}
-  if(mode!=='walk'||trip?.away||trip?.moving||seated||inCinema())return;
+  if(mode!=='walk'||(trip?.away&&trip.zone!==2)||trip?.moving||seated||inCinema())return;
   el('lookPrompt').hidden=false;
   setTimeout(dismissLookPrompt,5000);
 }

@@ -6,8 +6,8 @@ Explore a 3D collection of 129 films, walk through Cinema Row with friends, and 
 
 ## Take a tour
 
-- Pick up a Blu-ray to inspect the cover, back and discs. If the film has a clip, it keeps playing on the TV after you return the case.
-- Walk past the bar and down the stairs, or select **Cinema ↗** for directions. Cross the street, pick up free popcorn and a drink, and choose a screen.
+- Start on the sidewalk outside the apartments, facing the cinema and chess club. Select **Walk to cinema** to cross the street, pick up free popcorn and a drink, and choose a screen.
+- Choose **Apartments** to walk upstairs, or press **H** or tap **Home** to go straight to the film room. Pick up a Blu-ray to inspect the cover, back and discs. If the film has a clip, it keeps playing on the TV after you return the case.
 - Use **Join friends** on the live site to share the space. Local movie playback stays on the device that opened the file.
 
 ## Dink Donk Chess Club
@@ -16,7 +16,8 @@ Explore a 3D collection of 129 films, walk through Cinema Row with friends, and 
 
 - Pick a clock and a side, then use **Invite a friend** to copy the table link. Visitors can take an open seat or watch a game in progress. A link does not reserve a seat.
 - Tap a piece and its destination, or drag it. Legal destinations, the last move, checks, promotions and move history are shown on the board. Rematches swap sides.
-- Choose **Computer** for three practice levels or select a framed meme to play its puzzle. Practice is local and unrated.
+- Captured pieces appear beside each player. The leader’s **+1** means a one-pawn advantage. Knights and bishops are worth 3, rooks 5 and queens 9.
+- Choose **Computer** for three practice levels or **Puzzles** for 96 shuffled checkmates in one or two moves. Each position appears once per round. **Restart** retries the current puzzle. The wall art is decorative. Practice is local and unrated.
 - The **Ratings** tab shows the ten highest casual ratings. Guest identity is stored in the browser. A fresh profile starts at 1200. Each player must make at least two moves for a result to count. An active player who disconnects for two minutes can lose the game.
 
 See [poster credits](dist/client/chess-art/credits.txt) and the [chess.js rules library license](dist/client/chess-LICENSE.txt).

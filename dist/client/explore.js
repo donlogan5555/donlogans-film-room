@@ -1,11 +1,11 @@
-import {createStride} from './stride.js?v=09928aa912d0';
-import {directions} from './walkgrid.js?v=09928aa912d0';
-import {createStairwell} from './stairwell.js?v=09928aa912d0';
-import {createStreet} from './streetwalk.js?v=09928aa912d0';
-import {doorway,passage} from './doors.js?v=09928aa912d0';
-import {createProjection} from './show.js?v=09928aa912d0';
-import {seatAudience} from './audience.js?v=09928aa912d0';
-import {warmProjector} from './wall.js?v=09928aa912d0';
+import {createStride} from './stride.js?v=ece37fbba9cb';
+import {directions} from './walkgrid.js?v=ece37fbba9cb';
+import {createStairwell} from './stairwell.js?v=ece37fbba9cb';
+import {createStreet} from './streetwalk.js?v=ece37fbba9cb';
+import {doorway,passage} from './doors.js?v=ece37fbba9cb';
+import {createProjection} from './show.js?v=ece37fbba9cb';
+import {seatAudience} from './audience.js?v=ece37fbba9cb';
+import {warmProjector} from './wall.js?v=ece37fbba9cb';
 
 const pi=Math.PI, distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const clamp=t=>Math.min(1,Math.max(0,t)),ease=t=>clamp(t)**2*(3-2*clamp(t));
@@ -54,12 +54,12 @@ export function createTrip({T,scene,eye,viewer,el,canvas,stepOutside,clear,top,f
      decorate(street,{...street.cinema,x:-3.48,z:-19.27,width:2.23,height:2.2},'CINEMA',3,0,'Enter Dink Donk Cinemas',{red:true,trim:false});
      decorate(street,street.chess,'CHESS CLUB',10,0,'Enter the chess club',{street:true,trim:false});
    }else if(id===10){
-     const [{createChessRoom},{createClub}]=await Promise.all([import('./chess-room.js?v=09928aa912d0'),import('./chess.js?v=09928aa912d0')]);
+     const [{createChessRoom},{createClub}]=await Promise.all([import('./chess-room.js?v=ece37fbba9cb'),import('./chess.js?v=ece37fbba9cb')]);
      club=add(10,createChessRoom(T,redraw,clubName),1.7,[-5,-6,5,6,.15]);
      decorate(club,club.portals[0],'STREET',2,2,'Return to Cinema Row',{street:true});
      boards=createClub({name:clubName,update:(i,fen,status)=>{club.updateTable(i,fen,status);redraw()}});
    }else if(id===3){
-     const {createLobby}=await import('./lobby.js?v=09928aa912d0');
+     const {createLobby}=await import('./lobby.js?v=ece37fbba9cb');
      lobby=add(3,await createLobby(T,redraw),1.06,[0,0,14,10,.125]);
      decorate(lobby,lobby.entry,'STREET',2,1,'Go outside',{trim:false,street:true});
      lobby.portals.forEach((d,i)=>decorate(lobby,d,'SCREEN 0'+(i+1),4+i,0,'Enter Screen '+(i+1),{trim:false,red:true}));
@@ -69,7 +69,7 @@ export function createTrip({T,scene,eye,viewer,el,canvas,stepOutside,clear,top,f
      decorate(a,a.door,'SCREEN 0'+(id-3),id+3,0,'Enter auditorium '+(id-3),{red:true});
    }else{
      if(!aud){
-       const {createAuditorium}=await import('./auditorium.js?v=09928aa912d0');
+       const {createAuditorium}=await import('./auditorium.js?v=ece37fbba9cb');
        const data=await createAuditorium(T);
        aud=add(7,data,1.78,[-10,-2,11,20,.115]);
        if(typeof HTMLCanvasElement!=='undefined'){
@@ -189,7 +189,7 @@ export function createTrip({T,scene,eye,viewer,el,canvas,stepOutside,clear,top,f
      tr.entry.open(1-ease((t-.16)/.38));shade=1-ease(t/.4);
      if(t>=.55){
        tr.entry.open(0);transition=null;fade.hidden=true;halt();buttons();
-       if(zone===10)flash('Choose a table or select a poster for a puzzle.');
+       if(zone===10)flash('Choose a table to play, watch, or solve puzzles.');
        if(zone===3&&d.exit===0)flash('Free popcorn and a drink at the counter');
      }
    }
@@ -283,7 +283,7 @@ export function createTrip({T,scene,eye,viewer,el,canvas,stepOutside,clear,top,f
      guide(q,()=>begin(action));
    }else if(action.table){
      const t=club.tables[action.table-1];
-     guide(t.stand,()=>atBoard(action.table,action.exercise));
+     guide(t.stand,()=>atBoard(action.table));
    }else if(action.snack){
      if(atCounter())getSnack();
      else guide(lobby.snack,()=>{look(0,-.14);getSnack()});
@@ -291,9 +291,26 @@ export function createTrip({T,scene,eye,viewer,el,canvas,stepOutside,clear,top,f
    else if(action.screen)program();
  }
  function tableAction(i){return {label:'Play or watch · Table '+(i+1),table:i+1}}
- function atBoard(n,exercise){
+ function atBoard(n){
    halt();releaseLook?.();if(document.pointerLockElement)document.exitPointerLock();
-   look(0,-.6);tip.hidden=true;boards.open(n,exercise);
+   look(0,-.6);tip.hidden=true;boards.open(n);
+ }
+ // Start on the same pavement used when leaving the building. Wait for the
+ // geometry before the first frame, including on shared-room links.
+ async function startStreet(){
+   try{
+     await load(2);
+   }catch(error){
+     console.warn('Street unavailable at startup',error);
+     flash('The street could not load. You can still explore the film room.');
+     return;
+   }
+   if(zone||transition||journey)return;
+   prepare();zone=2;area=street;area.stride.reset();
+   const spot=offset(street.doors[0],eye.aspect<.9?1.36:1.6);
+   p.x=spot.x;p.z=spot.z;ground();look(-.095,.08);
+   eye.rotation.set(viewer.pitch,viewer.yaw,0,'YXZ');
+   status();
  }
  async function invite(n){
    if(zone||journey||transition)return;
@@ -303,7 +320,7 @@ export function createTrip({T,scene,eye,viewer,el,canvas,stepOutside,clear,top,f
      prepare();zone=10;area=club;area.stride.reset();
      const {x,z}=n?club.tables[n-1].stand:offset(club.doors[0],1.36);
      p.x=x;p.z=z;ground();look(0,-.10);status();
-     if(n)atBoard(n);else flash('Choose a table or select a poster for a puzzle.');
+     if(n)atBoard(n);else flash('Choose a table to play, watch, or solve puzzles.');
      const link=new URL(location.href);link.searchParams.delete('chess');history.replaceState(history.state,'',link);
    }catch(e){console.warn(e);flash('Could not open the board. Try the club on Cinema Row.')}
  }
@@ -338,14 +355,6 @@ export function createTrip({T,scene,eye,viewer,el,canvas,stepOutside,clear,top,f
        bounds.min.set(x-1.2,.01,z-.58);bounds.max.set(x+1.2,1.16,z+.58);
        if(ray.ray.intersectBox(bounds,v)&&p.distanceTo(v)<best){best=p.distanceTo(v);choice=tableAction(i)}
      });
-     for(const art of club.posters){
-       const {x,y,z,w,h,d}=art;
-       bounds.min.set(x-w/2,y-h/2,z-d/2);bounds.max.set(x+w/2,y+h/2,z+d/2);
-       if(ray.ray.intersectBox(bounds,v)&&p.distanceTo(v)<best){
-         const i=club.tables.reduce((a,t,j)=>distance(t,art)<distance(club.tables[a],art)?j:a,0);
-         best=p.distanceTo(v);choice={table:i+1,exercise:art.exercise,label:'Puzzle · '+art.label};
-       }
-     }
      return choice;
    }
    if(inScreen()){
@@ -446,7 +455,7 @@ export function createTrip({T,scene,eye,viewer,el,canvas,stepOutside,clear,top,f
    }
  }
  buttons();
- return {invite,use,activate,target,near,home,cancel,step,walk,click,seat,playback,program,prompt:a=>shown=a,
+ return {startStreet,invite,use,activate,target,near,home,cancel,step,walk,click,seat,playback,program,prompt:a=>shown=a,
    locationInfo:()=>({zone,scene:area.scene,height:area.height,eyeHeight:area.eyeHeight,seats:area.seats,top:typeof area.top==='function'?area.top:undefined}),
    get canJump(){return !transition&&!chair&&!journey},
    get zone(){return zone},get away(){return zone!==0},get moving(){return !!(transition||journey)},

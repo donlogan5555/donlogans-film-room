@@ -9,7 +9,7 @@
   overscroll-behavior:contain;scrollbar-color:#446660 transparent;
 }
 #chessClub::backdrop{background:#050f13ae;backdrop-filter:blur(7px)}
-#chessClub .cc-head,.cc-row,.cc-player,#chessClub nav,#chessClub footer,.cc-detail label{display:flex;align-items:center;gap:9px}
+#chessClub .cc-head,.cc-row,#chessClub nav,#chessClub footer,.cc-detail label{display:flex;align-items:center;gap:9px}
 #chessClub .cc-head{padding:13px 20px;border-bottom:1px solid var(--cc-rule);gap:13px}
 #chessClub .crest{border-radius:50%;border:1px solid var(--cc-gold);padding:4px;background:#15322d;box-shadow:0 0 0 3px #061c1c66}
 .cc-name{font:23px/1.2 Georgia,serif;letter-spacing:.015em}
@@ -27,15 +27,30 @@
 #chessClub select{background:#193533;max-width:100%;padding-right:6px}
 #chessClub button:focus-visible,#chessClub select:focus-visible{outline:3px solid #ffa054;outline-offset:-3px}
 .cc-main{display:grid;grid-template-columns:var(--board) 310px;gap:24px;align-items:stretch;padding:4px 22px 8px}
-.cc-player{min-height:54px;padding:5px 0;font-weight:600}
+.cc-match{container:cc-match / inline-size;min-width:0}
+.cc-player{
+  --capture:clamp(17px,3.8cqi,21px);
+  position:relative;display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:0 8px;
+  align-items:center;align-content:center;min-height:54px;padding:5px 0;font-weight:600;
+}
+.cc-player>.man{grid-area:1/1/3/2}
+.cc-identity{grid-area:1/2;display:flex;align-items:baseline;gap:7px;min-width:0}
+.cc-identity span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#chessClub .cc-identity small{flex:none;white-space:nowrap}
+.cc-material{grid-area:2/2;display:flex;align-items:center;gap:1px;line-height:1}
+.cc-material b{margin-left:3px;white-space:nowrap;color:var(--cc-gold);font-size:13px;font-variant-numeric:tabular-nums}
+.cc-stack{display:flex;flex:none;font-size:var(--capture)}
 #chessClub .man{display:block;width:30px;height:30px;stroke-width:1.9;stroke:#121d24;fill:#fffbeb;pointer-events:none;overflow:visible}
 #chessClub .man.b{fill:#172734;stroke:#0b151a;filter:drop-shadow(0 0 1.2px #fff9)}
 #chessClub .man.w{filter:drop-shadow(0 1.2px 1px #1b191c50)}
 #chessClub .man .etch{fill:none;stroke-width:1.65}
 #chessClub .man.b .etch{stroke:#d0e2df}
 #chessClub .crest .man{fill:var(--cc-gold)}
-.cc-player.turn:before{content:'';width:7px;height:7px;border-radius:50%;background:#8ce6ae;box-shadow:0 0 10px #9cefb4}
-.cc-player time{margin-left:auto;font:bold 20px/1.4 Consolas,monospace;min-width:74px;text-align:center;color:var(--cc-fade);border-radius:5px}
+#chessClub .cc-stack .man{width:1em;height:1em;stroke-width:2.3;filter:none}
+#chessClub .cc-stack .man.b{stroke:#d5e3da;fill:#13202b}
+#chessClub .cc-stack .man+.man{margin-left:-.63em}
+.cc-player.turn:before{content:'';position:absolute;left:0;top:calc(50% - 15px);width:7px;height:7px;border-radius:50%;background:#8ce6ae;box-shadow:0 0 10px #9cefb4}
+.cc-player time{grid-area:1/3/3/4;font:bold 20px/1.4 Consolas,monospace;min-width:74px;text-align:center;color:var(--cc-fade);border-radius:5px}
 .cc-player.turn time{background:#f1dfba;color:#0f2e29}
 .cc-player time:empty{display:none}
 .cc-player time.low{background:#963826;color:white}
@@ -104,9 +119,27 @@
   #chessClub .cc-head button{width:30px;min-height:30px}
   #chessClub .cc-main{display:grid;grid-template-columns:var(--board) 299px;padding:0 10px;gap:12px;align-items:start}
   #chessClub .cc-panel{gap:6px;width:100%;padding:0 0 5px;max-height:calc(var(--board) + 75px);overflow-y:auto}
-  #chessClub .cc-player{min-height:36px;padding:2px;font-size:13px}
-  #chessClub .cc-player small{display:inline;margin-left:7px}
+  #chessClub .cc-player{--capture:clamp(12px,5.8cqi,15px);min-height:36px;padding:0 2px 1px;font-size:13px}
   #chessClub .cc-state{font-size:18px}
   #chessClub .cc-detail{gap:6px}
   #chessClub .cc-panel button,#chessClub .cc-panel select{font-size:13px;min-height:34px}
+}
+
+/* A short landscape viewport can make the board narrower than a phone.
+   Give the name and clock their own line, with the full capture strip below. */
+@container cc-match (max-width:420px){
+  .cc-player{
+    --capture:clamp(12px,5.8cqi,17px);
+    grid-template-columns:20px auto minmax(0,1fr) auto;grid-template-rows:auto minmax(var(--capture),auto);
+    column-gap:5px;
+  }
+  .cc-player.turn:before{top:4px;width:5px;height:5px}
+  #chessClub .cc-player>.man{grid-area:1/1;width:20px;height:20px}
+  .cc-identity{display:contents}
+  .cc-identity span{grid-area:1/2/2/4;line-height:1.3}
+  #chessClub .cc-identity small{grid-area:2/1/3/3;font-size:11px;line-height:1.2}
+  .cc-player time{grid-area:1/4;min-width:58px;font-size:16px;line-height:1.25}
+  .cc-material{grid-area:2/3/3/5;gap:0}
+  .cc-material b{font-size:11px}
+  #chessClub .cc-stack .man+.man{margin-left:-.66em}
 }
